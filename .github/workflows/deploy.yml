@@ -39,6 +39,20 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Capture Linux references for review
+        if: github.ref == 'refs/heads/fix/traversee-panoramas'
+        run: npm run test:e2e -- e2e/panorama.spec.ts --update-snapshots=all
+        env:
+          TEST_BUILT: '1'
+
+      - name: Export candidate references
+        if: github.ref == 'refs/heads/fix/traversee-panoramas'
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-review
+          path: e2e/snapshots/panorama.spec.ts/linux/*.png
+          if-no-files-found: error
+
       - name: Test production artifact
         run: npm run test:e2e
         env:
@@ -50,6 +64,7 @@ jobs:
         with:
           name: visual-diffs
           path: .playwright-results/**/*.png
+          include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7
 
