@@ -34,13 +34,13 @@ const next = all[index + 1],
         ><progress max={steps.length} value="0" aria-label="Étapes réussies"
         ></progress>
       </div>
-      <button id="menu" aria-expanded="false" aria-controls="steps"
+      <button disabled id="menu" aria-expanded="false" aria-controls="steps"
         >Les étapes <Icon name="expand" /></button
       >
       <div id="steps">
         {
           steps.map((s, i) => (
-            <button>
+            <button disabled>
               <b>{i + 1}</b>
               {s.label}
             </button>
@@ -104,7 +104,7 @@ const next = all[index + 1],
             <div class="question" hidden={s.sim === true}>
               <h2>{s.ask}</h2>
               {s.choices.map((choice, j) => (
-                <button class="answer" aria-pressed="false">
+                <button disabled class="answer" aria-pressed="false">
                   <b>{'ABC'[j]}</b>
                   <span>{choice}</span>
                 </button>

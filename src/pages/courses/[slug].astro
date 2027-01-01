@@ -65,6 +65,7 @@ const active = modules.findIndex((m) =>
             <button
               id={'module-' + (i + 1)}
               role="tab"
+              disabled
               aria-selected={i === active}
               tabindex={i === active ? 0 : -1}
               aria-controls={'panel-' + i}
@@ -148,6 +149,7 @@ const active = modules.findIndex((m) =>
     });
   }
   tabs.forEach((tab, i) => {
+    tab.disabled = false;
     tab.onclick = () => {
       select(tab);
       history.replaceState(null, '', '#' + tab.id);
