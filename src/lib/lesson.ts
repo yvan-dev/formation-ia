@@ -110,6 +110,7 @@ export function initWorkshop() {
     root.querySelector('#steps')!.classList.toggle('expanded', open);
   }
   menu.onclick = () => toggle(menu.getAttribute('aria-expanded') !== 'true');
+  menu.disabled = false;
   function next(i: number) {
     for (let d = 1; d <= count; d++) {
       const j = (i + d) % count;
@@ -166,6 +167,7 @@ export function initWorkshop() {
   }
   exercises.forEach((article, i) => {
     buttons[i].onclick = () => show(i);
+    buttons[i].disabled = false;
     article
       .querySelectorAll<HTMLButtonElement>('.answer')
       .forEach((button, j) => {

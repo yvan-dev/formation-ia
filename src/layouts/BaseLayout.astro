@@ -70,6 +70,7 @@ const quiz = path.startsWith('quiz-niveau');
           )
         }
         <button
+          disabled
           type="button"
           aria-label="Basculer le thème sombre"
           id="theme-toggle"><Icon name="moon" /><Icon name="sun" /></button
@@ -81,7 +82,8 @@ const quiz = path.startsWith('quiz-niveau');
       <span>AOT Academy</span><a href={home ? courseUrl : base}
         >{home ? 'Consulter la formation' : 'Retour à l’accueil'}<Icon
           name="arrow-right"
-        /></a>
+        /></a
+      >
     </footer>
     <script>
       const root = document.documentElement;
@@ -94,6 +96,7 @@ const quiz = path.startsWith('quiz-niveau');
         );
       }
       sync();
+      toggle.disabled = false;
       toggle.onclick = () => {
         root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
         sync();

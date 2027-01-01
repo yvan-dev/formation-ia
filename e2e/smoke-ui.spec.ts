@@ -3,6 +3,33 @@ import { expect, test } from '@playwright/test';
 const BASE = '/formation-ia';
 const COURSE = `${BASE}/courses/ia-appliquee-metiers-tech`;
 
+test('controls wait for the scripts that handle the first interaction', async ({
+  page,
+}) => {
+  for (const [path, selector] of [
+    [BASE + '/quiz-niveau/', 'input[type=radio]'],
+    [COURSE + '/', '[role=tab]'],
+    [BASE + '/lessons/ia-appliquee-metiers-tech/workflow-complet/', '.answer'],
+  ]) {
+    let resume!: () => void;
+    const scripts = new Promise<void>((resolve) => {
+      resume = resolve;
+    });
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() === 'script') await scripts;
+      await route.continue();
+    });
+    try {
+      await page.goto(path, { waitUntil: 'commit' });
+      await expect(page.locator(selector).first()).toBeDisabled();
+    } finally {
+      resume();
+    }
+    await expect(page.locator(selector).first()).toBeEnabled();
+    await page.unrouteAll({ behavior: 'wait' });
+  }
+});
+
 test('navigation and light default persist on mobile', async ({ page }) => {
   await page.goto(BASE + '/');
   await expect(page.locator('.brand')).toHaveAttribute('aria-current', 'page');

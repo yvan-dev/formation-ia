@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { lessonUrl } from '../lib/course';
 
 interface Question {
@@ -245,11 +251,18 @@ function Arrow({ back = false }: { back?: boolean }) {
   );
 }
 
+// The static page is visible before React has attached the quiz handlers.
+const subscribe = () => () => {};
 interface LevelQuizProps {
   children?: ReactNode;
 }
 
 export default function LevelQuiz({ children }: LevelQuizProps) {
+  const ready = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [storageError, setStorageError] = useState(false);
@@ -385,7 +398,7 @@ export default function LevelQuiz({ children }: LevelQuizProps) {
             {current.title}
           </h2>
           <p>{current.situation}</p>
-          <fieldset key={step}>
+          <fieldset key={step} disabled={!ready}>
             <legend>{current.question}</legend>
             {current.choices.map((choice, index) => (
               <label className="quiz-option" key={choice}>
