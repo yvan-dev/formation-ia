@@ -16,12 +16,26 @@ for (const [width, height] of [
       await page.evaluate(async () => {
         await document.fonts.ready;
       });
-      const poster = page.locator('.hero img');
-      const { x, y, width: w, height: h } = (await poster.boundingBox())!;
-      expect(Math.abs(x * 2 + w - width)).toBeLessThan(2);
+      const {
+        x,
+        y,
+        width: w,
+        height: h,
+      } = (await page.locator('.hero').boundingBox())!;
+      expect(x).toBe(0);
+      expect(w).toBe(
+        await page.evaluate(() => document.documentElement.clientWidth),
+      );
       expect(y + h).toBeLessThan(height * 0.7);
+      const art = (await page.locator('.hero img').boundingBox())!;
+      expect(Math.abs(art.x + art.width - w)).toBeLessThan(1);
       // Au-delà de ce ratio, object-fit: cover coupe les personnages du refuge.
-      expect(w / h).toBeLessThan(3.8);
+      expect(art.width / art.height).toBeLessThan(3.8);
+      const title = (await page.locator('.cover h1').boundingBox())!;
+      const section = (await page
+        .locator('#programme, #curriculum')
+        .boundingBox())!;
+      expect(Math.abs(title.x - section.x)).toBeLessThan(1);
       await expect(page.locator('.action a')).toBeInViewport({ ratio: 1 });
       const stops = path
         ? page.getByRole('tab')

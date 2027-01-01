@@ -13,7 +13,6 @@
 :root {
   --page-width: 74.375rem;
   --reading-width: 72.5rem;
-  --poster-width: 96rem;
   --bg: #fcfbf3;
   --ink: #0d3935;
   --soft: #34534b;
@@ -92,8 +91,53 @@ h2 {
   margin-inline: auto;
 }
 .hero {
-  max-width: var(--poster-width);
-  margin-inline: auto;
+  --landscape-width: 96rem;
+  position: relative;
+  isolation: isolate;
+  background: #fff2cf;
+}
+.hero img {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  max-width: var(--landscape-width);
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 50%;
+}
+[data-theme='dark'] .hero {
+  background: #102729;
+}
+[data-theme='dark'] .hero img {
+  filter: brightness(0.7);
+  mask-image: linear-gradient(to right, transparent 36%, #000 73%);
+}
+@media (max-width: 760px) {
+  html[data-theme='dark'] .hero img {
+    mask-image: linear-gradient(transparent, #0002 12%, #000c 32%, #000 46%);
+  }
+}
+/* Prolonger la vallée avec la seule partie boisée, sans dupliquer les sujets. */
+@media (min-width: 96em) {
+  [data-theme='light'] .hero img {
+    mask-image: linear-gradient(to right, transparent, #000 32%);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: -1;
+    width: clamp(0px, 50% - 39rem, 43rem);
+    /* Couvrir les 34,56 rem de haut, même avec le ratio plus large du sentier. */
+    background: var(--landscape) left -14rem bottom / 97rem auto no-repeat;
+    transform: scaleX(-1);
+    mask-image: linear-gradient(to right, transparent, #000 80%);
+    opacity: 0.88;
+  }
+  [data-theme='dark'] .hero::before {
+    filter: brightness(0.7);
+    opacity: 0.55;
+  }
 }
 a,
 button,

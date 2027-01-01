@@ -9,10 +9,11 @@ import '../styles/home.css';
 const course = await getEntry('courses', COURSE);
 if (!course) throw new Error('Formation introuvable');
 const count = visibleModules(course).length;
+const landscape = base + 'images/sentier.webp';
 ---
 
 <BaseLayout title="Coder avec l’IA, pas à pas">
-  <header class="hero">
+  <header class="hero" style={{ '--landscape': `url("${landscape}")` }}>
     <div class="cover">
       <div>
         <h1>Coder avec l’IA,<br />pas à pas.</h1>
@@ -27,7 +28,7 @@ const count = visibleModules(course).length;
           ><span><Icon name="clock" />4 min</span>
         </div>
       </div><img
-        src={base + 'images/sentier.webp'}
+        src={landscape}
         width="2098"
         height="749"
         fetchpriority="high"
