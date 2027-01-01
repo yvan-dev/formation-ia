@@ -170,8 +170,19 @@ test('all views fit narrow screens, tablets and desktop in both themes', async (
         localStorage.setItem('aot-theme', theme);
         document.documentElement.dataset.theme = theme;
       }, theme);
-      for (const width of [320, 360, 390, 768, 1024, 1440]) {
-        await page.setViewportSize({ width, height: 900 });
+      for (const [width, height] of [
+        [320, 900],
+        [360, 900],
+        [390, 900],
+        [768, 900],
+        [1024, 900],
+        [1440, 900],
+        [1920, 1080],
+        [2560, 1080],
+        [3397, 1336],
+        [3840, 2160],
+      ]) {
+        await page.setViewportSize({ width, height });
         const size = await page.evaluate(() => ({
           content: document.documentElement.scrollWidth,
           viewport: document.documentElement.clientWidth,

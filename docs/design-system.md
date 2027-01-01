@@ -21,10 +21,12 @@ Les anciennes images du dossier `previews` ne sont pas les références de cette
 
 Thème clair par défaut. Papier #fcfbf3, encre #0d3935, accent #9f390c. Le thème sombre utilise un fond #0e2727 et une encre #fff5da. Les variables de `src/styles/global.css` font foi pour les deux palettes. Les polices locales font partie du dessin : Barlow Condensed 700 pour les titres, DM Sans variable pour les textes et boutons. Conserver les licences et recontrôler les retours à la ligne après tout remplacement.
 
-Le cadre commun mesure au plus 1190 px. Les pages chargent leurs propres styles : `home.css`, `course.css`, `lesson.css`, `quiz.css`. Le seuil mobile est 760 px. Garder les sélecteurs de la couverture hors des styles partagés.
+Le cadre commun mesure au plus 74,375 rem (1190 px à l’échelle de référence), celui du quiz et des leçons 72,5 rem. Sur grand écran, la taille racine augmente progressivement selon la largeur **et** la hauteur disponibles, jusqu’à 150 %. Les affiches sont centrées et limitées à 96 rem. La hauteur du sentier suit la largeur réelle de l’affiche, pas celle d’un écran panoramique entier. Les pages chargent leurs propres styles : `home.css`, `course.css`, `lesson.css`, `quiz.css`. Le seuil mobile est 760 px.
 
 ## Vérification
 
 Sur Node 24, après installation des dépendances et de Chromium : `npm run test:e2e -- e2e/fidelity.spec.ts`. Les contrôles comparent les positions et les largeurs de 14 repères aux deux formats, après chargement des polices, à 3 px près. Ils ne mesurent ni la couleur, ni les illustrations, ni les étapes suivantes. Comparer aussi les captures visuellement, en particulier le cadrage, les états actifs et les variantes sombres. Ne pas mettre à jour les mesures sur le seul constat que le site a changé.
+
+`npm run test:e2e -- e2e/widescreen.spec.ts` vérifie le cadrage des deux affiches, la visibilité du parcours et les colonnes de lecture en 1920 × 1080, 2560 × 1080, 3397 × 1336 et 3840 × 2160.
 
 Voir [le fonctionnement des ateliers et les décisions à confirmer](la-traversee.md).

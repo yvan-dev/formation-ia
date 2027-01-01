@@ -32,6 +32,7 @@ test('every lesson page is listed exactly once in the curriculum', () => {
 test('all lessons render their objectives and usable practice corrections', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 3397, height: 1336 });
   const visible = course.modules
     .filter((m, i) => process.env.TEST_DEV === '1' || (m.released ?? i < 3))
     .flatMap((m) => m.lessons);
@@ -41,6 +42,7 @@ test('all lessons render their objectives and usable practice corrections', asyn
     );
     expect(response?.status()).toBe(200);
     await expect(page.locator('.sidehead h2')).toHaveText(lesson.title);
+    await expect(page.locator('.steps-nav')).toBeInViewport({ ratio: 1 });
     await page.locator('.reading>summary').click();
     const article = page.locator('.prose');
     await expect(
@@ -61,6 +63,11 @@ test('all lessons render their objectives and usable practice corrections', asyn
     }
     await expect(details).toHaveAttribute('open', '');
     await expect(details.locator('p')).toBeVisible();
+    const overflow = await page.evaluate(() => {
+      const root = document.documentElement;
+      return root.scrollWidth - root.clientWidth;
+    });
+    expect(overflow, lesson.slug).toBe(0);
     expect((await details.locator('p').innerText()).length).toBeGreaterThan(
       100,
     );
