@@ -4,9 +4,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import WorkshopSteps from '../components/WorkshopSteps.astro';
 import MaturityStepper from '../components/MaturityStepper.astro';
 import Icon from '../components/Icon.astro';
-import { base, COURSE } from '../lib/course';
+import { base, COURSE, visibleModules } from '../lib/course';
+import '../styles/home.css';
 const course = await getEntry('courses', COURSE);
 if (!course) throw new Error('Formation introuvable');
+const count = visibleModules(course).length;
 ---
 
 <BaseLayout title="Coder avec l’IA, pas à pas">
@@ -15,8 +17,9 @@ if (!course) throw new Error('Formation introuvable');
       <div>
         <h1>Coder avec l’IA,<br />pas à pas.</h1>
         <p>
-          De la première question à la revue de code, découvre les étapes du
-          parcours. Le quiz t’aide à trouver ton point de départ.
+          De la première question à la revue de code, découvre les {
+            count === 3 ? 'trois' : count
+          } étapes du parcours. Le quiz t’aide à trouver ton point de départ.
         </p>
         <div class="action">
           <a href={base + 'quiz-niveau/'}

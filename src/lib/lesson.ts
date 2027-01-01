@@ -53,7 +53,7 @@ function wireSimulation(
     });
     const ready = tries.every((t) => t === 2);
     article.querySelector<HTMLElement>('.reset span')!.textContent = ready
-      ? 'Compare les compteurs. B est toujours non lue.'
+      ? 'Compare les deux compteurs. B est toujours non lue.'
       : 'Effectue les deux envois dans chaque version pour répondre.';
     article.querySelector<HTMLElement>('.question')!.hidden =
       !ready && !article.querySelector('.answer.good');
@@ -66,11 +66,13 @@ function wireSimulation(
         save();
       }),
   );
-  article.querySelector<HTMLButtonElement>('.reset button')!.onclick = () => {
+  const reset = article.querySelector<HTMLButtonElement>('.reset button')!;
+  reset.onclick = () => {
     tries.fill(0);
     update();
     save();
   };
+  reset.disabled = false;
   update();
   return update;
 }
@@ -87,6 +89,7 @@ export function initWorkshop() {
   );
   const count = exercises.length;
   const summary = root.querySelector<HTMLElement>('#summary')!;
+  const crumb = root.querySelector<HTMLElement>('.crumb')!;
   const error = root.querySelector<HTMLElement>('#save-error')!;
   const menu = root.querySelector<HTMLButtonElement>('#menu')!;
   const state = restore(key, count);
@@ -125,9 +128,14 @@ export function initWorkshop() {
       state.current === count
         ? 'Bilan'
         : 'Étape ' + (state.current + 1) + ' sur ' + count;
+    crumb.hidden = state.current === count;
     buttons.forEach((b, i) => {
-      b.querySelector('b')!.textContent = correct(i) ? '✓' : String(i + 1);
       b.classList.toggle('done', correct(i));
+      const label = b.querySelector(':scope > span')!.textContent;
+      b.setAttribute(
+        'aria-label',
+        i + 1 + ' · ' + label + (correct(i) ? ' · réussie' : ''),
+      );
       if (state.current === i) b.setAttribute('aria-current', 'step');
       else b.removeAttribute('aria-current');
     });
@@ -163,7 +171,7 @@ export function initWorkshop() {
     save();
     const title = (exercises[i] ?? summary).querySelector('h1')!;
     title.focus({ preventScroll: true });
-    root.scrollIntoView({ block: 'start', behavior: 'instant' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
   exercises.forEach((article, i) => {
     buttons[i].onclick = () => show(i);
@@ -178,13 +186,16 @@ export function initWorkshop() {
           const feedback = article.querySelector<HTMLElement>(
             '.response:not([hidden])',
           )!;
+          feedback.scrollIntoView({ block: 'nearest' });
           if (correct(i))
             article.querySelector<HTMLButtonElement>('.forward')!.focus();
-          feedback.scrollIntoView({ block: 'nearest' });
         };
       });
     const prev = article.querySelector<HTMLButtonElement>('.previous');
-    if (prev) prev.onclick = () => show(i - 1);
+    if (prev) {
+      prev.onclick = () => show(i - 1);
+      prev.disabled = false;
+    }
     article.querySelector<HTMLButtonElement>('.forward')!.onclick = () =>
       show(next(i));
   });

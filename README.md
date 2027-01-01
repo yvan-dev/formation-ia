@@ -4,7 +4,7 @@ Astro-based frontend for the Formation IA project, using React v19, MDX v4, and 
 
 ## Prerequisites
 
-- Node.js (v18 or later recommended)
+- Node.js 24 (same version as CI)
 - npm
 
 ## Getting Started
@@ -58,4 +58,4 @@ frontend/
 
 ## Direction artistique
 
-La palette graphite/violet, les polices locales, les illustrations et les principes de composition communs sont documentés dans [le système de design](docs/design-system.md).
+La Traversée : [maquettes de référence et système de design](docs/design-system.md), [choix pédagogiques, publication et points à valider](docs/la-traversee.md).

@@ -10,6 +10,14 @@ Chaque leçon commence par un cas de travail, avec trois à sept décisions. L�
 
 Une bonne réponse valide une étape. On peut réessayer sans pénalité. Toutes les étapes réussies valident la leçon. Le bilan reprend les décisions applicables au travail. Refaire un atelier ne retire pas une validation. Les anciens achèvements progress_<cours> restent acquis. Les réponses et la position sont locales au navigateur, sous traversee:v1:<cours>:<leçon>. Changer de poste ne synchronise rien. Si l’ordre ou le sens des réponses change, versionner la sauvegarde. Ces exercices ne constituent pas une certification.
 
+## Reprise depuis les maquettes
+
+Les trois prototypes validés priment sur les anciens aperçus du dépôt. Voir les [six vues de référence](design-system.md). Les tests fonctionnels seuls ne détectaient pas les changements de police, de longueur du texte ou de hauteur de l’en-tête. À 390 px, ces écarts décalaient le bouton de la formation de 24 px vers le haut et la première réponse de 85 px vers le bas. Les contrôles de géométrie font maintenant partie des tests de production.
+
+L’atelier « Du ticket au test » sert d’étalon. Les 29 autres ateliers ont été retravaillés, en gardant les 108 étapes au total, leur ordre et les indices de réponse pour ne pas effacer les parcours en cours. Les corrigés détaillés en MDX restent un second niveau de lecture. Le quiz utilise dix situations de travail et signale aussi des points de vigilance dans les profils avancés. Les anciens scores ne sont pas recalculés.
+
+Le workflow de branche vérifie aussi le catalogue de développement (30 leçons) après les tests du site statique (14 leçons). Le déploiement depuis main utilise uniquement la version publique.
+
 ## Maintenance
 
 - Catalogue et publication : src/content/courses. Le filtre commun visibleModules applique released et, à défaut, la règle des trois premiers. Le serveur de développement montre aussi les modules en préparation. Le build public ne génère ni pages, ni entrées de recherche pour ces derniers. Ce filtrage ne protège pas les sources du dépôt.
