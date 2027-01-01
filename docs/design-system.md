@@ -33,6 +33,8 @@ Sur Node 24, après installation des dépendances et de Chromium : `npm run test
 
 Deux captures supplémentaires contrôlent le raccord en haut à gauche à 3397 px en mode sombre. Cette petite zone a son propre seuil : un trait de quelques pixels peut passer inaperçu sur le bandeau entier.
 
+Les 22 références sont distinctes pour Windows (`win32`) et Ubuntu 24.04 (`linux` en CI) pour tenir compte du lissage des polices. La CI ne les régénère pas.
+
 Les comparaisons sont effectuées après chargement de l’image et des polices, en mode production. Examiner les différences dans `.playwright-results` ou l’artefact GitHub Actions `visual-diffs` avant tout remplacement. Après revue graphique d’une modification intentionnelle, utiliser `npm run test:e2e -- e2e/panorama.spec.ts --update-snapshots=changed`, inspecter les PNG modifiés puis relancer sans cette option.
 
 Voir [le fonctionnement des ateliers et les décisions à confirmer](la-traversee.md).

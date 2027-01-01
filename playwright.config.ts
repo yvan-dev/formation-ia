@@ -6,7 +6,8 @@ export default defineConfig({
   testDir: './e2e',
   outputDir: '.playwright-results',
   updateSnapshots: 'none',
-  snapshotPathTemplate: '{testDir}/snapshots/{testFilePath}/{platform}/{arg}{ext}',
+  snapshotPathTemplate:
+    '{testDir}/snapshots/{testFilePath}/{platform}/{arg}{ext}',
   timeout: 60000,
   workers: 2,
   use: { baseURL, trace: 'retain-on-failure', reducedMotion: 'reduce' },
