@@ -41,7 +41,9 @@
           "slug": "bon-ingenieur-ia",
           "title": "Le développeur augmenté : compétence et validation"
         }
-      ]
+      ],
+      "skill": "Délimiter la tâche",
+      "caseStudy": "Qui décide du moment où une notification passe au statut « lue » ? Apprends à distinguer les règles métier des choix que tu peux déléguer."
     },
     {
       "released": true,
@@ -77,7 +79,9 @@
           "slug": "system-prompts",
           "title": "Instructions système et limites de confiance"
         }
-      ]
+      ],
+      "skill": "Écrire un prompt précis",
+      "caseStudy": "Pour préparer le panneau de notifications, l’agent a besoin de connaître la taille des pages et la fréquence de mise à jour. Donne-lui le contexte utile et repère ce qu’il invente."
     },
     {
       "released": true,
@@ -107,13 +111,15 @@
         },
         {
           "slug": "workflow-complet",
-          "title": "Exemple de workflow complet"
+          "title": "Du ticket au test avec un agent"
         },
         {
           "slug": "assistant-vs-agent",
           "title": "De l'assistant à l'agent"
         }
-      ]
+      ],
+      "skill": "Vérifier le code proposé",
+      "caseStudy": "Le compteur baisse deux fois pour une seule notification. Apprends à relire le plan proposé par l’agent, à reproduire le défaut et à vérifier la correction."
     },
     {
       "released": false,
@@ -140,7 +146,9 @@
           "slug": "frameworks-agentiques",
           "title": "Frameworks agentiques : choisir une orchestration"
         }
-      ]
+      ],
+      "skill": "Choisir les outils",
+      "caseStudy": "Pour relire le composant de notifications, quels outils ont besoin du dépôt entier ? Compare les options sur la même tâche."
     },
     {
       "released": false,
@@ -172,7 +180,9 @@
           "slug": "responsabilite-legal",
           "title": "Responsabilité, données et cadre légal"
         }
-      ]
+      ],
+      "skill": "Protéger les données",
+      "caseStudy": "Un rapport d’incident contient des données de compte. Prépare une reproduction fictive et vérifie ce que tu peux partager avec l’assistant."
     },
     {
       "released": false,
@@ -191,7 +201,9 @@
           "slug": "approche-sommaire",
           "title": "Approche par sommaire"
         }
-      ]
+      ],
+      "skill": "Préciser le contrat",
+      "caseStudy": "Un ticket évolue pendant le développement. Transforme les hypothèses en règles que l’équipe peut vérifier."
     },
     {
       "released": false,
@@ -210,7 +222,9 @@
           "slug": "human-in-the-loop",
           "title": "Human in the Loop : superviser les actions"
         }
-      ]
+      ],
+      "skill": "Encadrer un agent",
+      "caseStudy": "Un agent souhaite étendre sa mission. Où doit-il s’arrêter pour obtenir une validation ?"
     },
     {
       "released": false,
@@ -233,7 +247,9 @@
           "slug": "bonnes-pratiques-agent-md",
           "title": "Bonnes pratiques et exemples"
         }
-      ]
+      ],
+      "skill": "Écrire un AGENTS.md",
+      "caseStudy": "Aide la prochaine personne qui reprend le ticket : précise les conventions, les commandes de test et les limites de l’agent."
     }
   ]
 }

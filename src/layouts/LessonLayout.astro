@@ -1,255 +1,187 @@
 ---
-import Icon from '../components/Icon.astro';
+import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
-import LessonSidebar from '../components/LessonSidebar.astro';
-import ProgressBar from '../components/ProgressBar.astro';
-import { getEntry, type CollectionEntry } from 'astro:content';
-
-interface LessonFrontmatter {
-  title: string;
-  courseSlug: string;
-  lessonSlug: string;
-  courseTitle?: string;
-  modules?: CollectionEntry<'courses'>['data']['modules'];
-  duration?: string;
+import Icon from '../components/Icon.astro';
+import NotificationTest from '../components/NotificationTest.astro';
+import { base, courseUrl, lessonUrl, visibleModules } from '../lib/course';
+import type { Step } from '../lib/workshops';
+import '../styles/lesson.css';
+interface Props {
+  course: CollectionEntry<'courses'>;
+  slug: string;
+  steps: Step[];
 }
-interface Props extends LessonFrontmatter {
-  frontmatter?: LessonFrontmatter;
-}
-const props = Astro.props.frontmatter || Astro.props;
-const { title, courseSlug, lessonSlug, duration } = props;
-const courseEntry = await getEntry('courses', courseSlug);
-const courseTitle = courseEntry?.data.title ?? props.courseTitle ?? 'Formation';
-const modules = courseEntry?.data.modules ?? props.modules ?? [];
-const visibleModules = import.meta.env.DEV
-  ? modules
-  : modules.filter((module, index) => module.released ?? index < 3);
-const moduleIndex = modules.findIndex((module) =>
-  module.lessons.some((lesson) => lesson.slug === lessonSlug),
-);
-const lessonIcon =
-  (
-    [
-      'compass',
-      'brain',
-      'code',
-      'layers',
-      'shield',
-      'route',
-      'agent',
-      'book',
-    ] as const
-  )[moduleIndex] ?? 'book';
-const moduleTitle = modules[moduleIndex]?.title;
-const base = import.meta.env.BASE_URL;
-const allLessons = visibleModules.flatMap((m) => m.lessons);
-const currentIndex = allLessons.findIndex((l) => l.slug === lessonSlug);
-const prevLesson = currentIndex > 0 ? allLessons[currentIndex - 1] : null;
-const nextLesson =
-  currentIndex >= 0 && currentIndex < allLessons.length - 1
-    ? allLessons[currentIndex + 1]
-    : null;
+const { course, slug, steps } = Astro.props;
+const modules = visibleModules(course),
+  all = modules.flatMap((m) => m.lessons);
+const index = all.findIndex((l) => l.slug === slug),
+  current = all[index];
+const mod = modules.findIndex((m) => m.lessons.includes(current));
+const sequence = modules[mod].lessons;
+const program = courseUrl + '#module-' + (mod + 1);
+const next = all[index + 1],
+  prev = all[index - 1];
 ---
 
-<BaseLayout title={title}>
-  <div class="container-shell lesson-breadcrumb">
-    <nav class="breadcrumb" aria-label="Fil d’Ariane">
-      <a href={base}>Accueil</a><span aria-hidden="true">/</span><a
-        href={`${base}courses/${courseSlug}`}>{courseTitle}</a
-      >
-    </nav><span class="mono muted"
-      >{
-        currentIndex >= 0
-          ? `Leçon ${currentIndex + 1} / ${allLessons.length}`
-          : 'Leçon en préparation'
-      }</span
-    >
-  </div>
-  <div class="container-shell lesson-layout">
-    <aside class="desktop-lesson-nav">
-      <LessonSidebar
-        courseSlug={courseSlug}
-        courseTitle={courseTitle}
-        modules={visibleModules}
-        currentLesson={lessonSlug}
-      />
-    </aside>
-    <div class="lesson-main">
-      <details class="mobile-lesson-nav">
-        <summary>Le programme et les autres leçons</summary><LessonSidebar
-          courseSlug={courseSlug}
-          courseTitle={courseTitle}
-          modules={visibleModules}
-          currentLesson={lessonSlug}
-        />
-      </details>
-      <ProgressBar
-        courseSlug={courseSlug}
-        lessonSlugs={allLessons.map((lesson) => lesson.slug)}
-      />
-      <header class="lesson-heading">
-        <div class="lesson-identity">
-          <span class="lesson-emblem"><Icon name={lessonIcon} /></span><span
-            class="eyebrow">{moduleTitle ?? 'Apprentissage IA'}</span
-          >
-        </div>
-        <p class="eyebrow">
-          {currentIndex >= 0 ? `Leçon ${currentIndex + 1}` : 'En préparation'}{
-            duration ? ` / ${duration}` : ''
-          }
-        </p><h1>{title}</h1>
-      </header>
-      <article class="prose-shell" data-pagefind-body><slot /></article>
-      <div class="lesson-completion">
-        <div>
-          <strong>Une étape de plus.</strong><p
-            id="completion-status"
-            role="status"
-          >
-            Validez cette leçon pour suivre votre progression.
-          </p>
-        </div><button
-          id="mark-complete-btn"
-          class="btn-primary"
-          type="button"
-          data-course={courseSlug}
-          data-lesson={lessonSlug}
-          ><span data-complete-label>Marquer la leçon comme terminée</span>
-          <span aria-hidden="true"><Icon name="check" /></span></button
-        >
+<BaseLayout title={current.title} description={steps[0].text}>
+  <div id="lesson" data-course={course.id} data-slug={slug}>
+    <aside class="steps-nav">
+      <div class="ridge">
+        <img alt="" src={base + 'images/etape.webp'} width="950" height="339" />
       </div>
-      <nav class="lesson-pagination" aria-label="Leçons précédente et suivante">
+      <div class="sidehead">
+        <h2>{current.title}</h2><span id="count">0 sur {steps.length}</span
+        ><progress max={steps.length} value="0" aria-label="Étapes réussies"
+        ></progress>
+      </div>
+      <button id="menu" aria-expanded="false" aria-controls="steps"
+        >Les étapes <Icon name="expand" /></button
+      >
+      <div id="steps">
         {
-          prevLesson ? (
-            <a href={`${base}lessons/${courseSlug}/${prevLesson.slug}`}>
-              <>
-                <span class="eyebrow">
-                  <Icon name="arrow-left" /> Précédente
-                </span>
-                <strong>{prevLesson.title}</strong>
-              </>
-            </a>
-          ) : (
-            <span />
-          )
+          steps.map((s, i) => (
+            <button>
+              <b>{i + 1}</b>
+              {s.label}
+            </button>
+          ))
         }
-        {
-          nextLesson ? (
-            <a href={`${base}lessons/${courseSlug}/${nextLesson.slug}`}>
-              <>
-                <span class="eyebrow">
-                  Suivante <Icon name="arrow-right" />
-                </span>
-                <strong>{nextLesson.title}</strong>
-              </>
-            </a>
-          ) : (
-            <a href={`${base}courses/${courseSlug}`}>
-              <>
-                <span class="eyebrow">
-                  Retour au programme <Icon name="arrow-right" />
-                </span>
-                <strong>{courseTitle}</strong>
-              </>
-            </a>
-          )
-        }
-      </nav>
-    </div>
-    <aside class="lesson-toc">
-      <nav aria-label="Dans cette leçon">
-        <p class="mono muted">Dans cette leçon</p><div id="lesson-toc-links">
+      </div>
+      <details class="other">
+        <summary>Les autres leçons <Icon name="expand" /></summary>
+        <div data-lesson-nav={course.id}>
+          {
+            modules.map((m, i) => (
+              <div>
+                <strong>
+                  {i + 1}. {m.skill}
+                </strong>
+                {m.lessons.map((l) => (
+                  <a
+                    href={lessonUrl(l.slug)}
+                    data-lesson-slug={l.slug}
+                    aria-current={slug === l.slug ? 'page' : undefined}
+                  >
+                    {l.title}
+                    <span hidden data-completion-status>
+                      Terminée
+                    </span>
+                  </a>
+                ))}
+              </div>
+            ))
+          }
         </div>
-      </nav>
+      </details>
     </aside>
-  </div>
-  <script>
-    import {
-      completeLesson,
-      readProgress,
-      refreshProgress,
-    } from '../lib/progress';
-    const button =
-      document.querySelector<HTMLButtonElement>('#mark-complete-btn');
-    const status = document.querySelector('#completion-status');
-    function updateCompletion() {
-      if (!button) return;
-      const done = readProgress(button.dataset.course ?? '').includes(
-        button.dataset.lesson ?? '',
-      );
-      button.disabled = done;
-      button.dataset.completed = String(done);
-      if (done) {
-        const label = button.querySelector('[data-complete-label]');
-        if (label) label.textContent = 'Leçon terminée';
-        if (status)
-          status.textContent =
-            'Votre progression est enregistrée sur cet appareil.';
+    <div class="body">
+      <div class="crumb">
+        <a href={program}>Module {mod + 1}</a> / Leçon {
+          sequence.indexOf(current) + 1
+        } sur {sequence.length}<span id="step-index"></span>
+      </div>
+      <div id="save-error" role="status" hidden>
+        Ce navigateur empêche l’enregistrement de ta progression. Tu peux
+        continuer sur cette page. <button>Réessayer</button>
+      </div>
+      {
+        steps.map((s, i) => (
+          <article class="exercise" hidden={i !== 0} data-key={s.key}>
+            <h1 tabindex="-1">{s.title}</h1>
+            <p>{s.text}</p>
+            {s.quote && (
+              <blockquote>
+                <strong>Proposition de l’agent</strong>«&#8239;{s.quote}&#8239;»
+              </blockquote>
+            )}
+            {s.sample && <blockquote>{s.sample}</blockquote>}
+            {s.code && (
+              <pre>
+                <code>{s.code}</code>
+              </pre>
+            )}
+            {s.sim && <NotificationTest />}
+            <div class="question" hidden={s.sim === true}>
+              <h2>{s.ask}</h2>
+              {s.choices.map((choice, j) => (
+                <button class="answer" aria-pressed="false">
+                  <b>{'ABC'[j]}</b>
+                  <span>{choice}</span>
+                </button>
+              ))}
+              <div role="status">
+                {s.hints.map((hint, j) => (
+                  <div hidden class:list={['response', { good: j === s.key }]}>
+                    <strong>
+                      {j === s.key ? 'Bien vu. ' : 'Essaie encore. '}
+                    </strong>
+                    {hint}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div class="actions">
+              {i === 0 ? (
+                <a href={program}>
+                  <Icon name="arrow-left" />
+                  Programme
+                </a>
+              ) : (
+                <button class="previous">
+                  <Icon name="arrow-left" />
+                  Précédent
+                </button>
+              )}
+              <button class="forward primary" hidden>
+                <>
+                  <span>Étape suivante</span>
+                  <Icon name="arrow-right" />
+                </>
+              </button>
+            </div>
+          </article>
+        ))
       }
-      refreshProgress();
-    }
-    button?.addEventListener('click', () => {
-      const saved = completeLesson(
-        button.dataset.course ?? '',
-        button.dataset.lesson ?? '',
-      );
-      if (saved) updateCompletion();
-      else if (status)
-        status.textContent =
-          'La progression n’a pas pu être enregistrée. Autorisez le stockage du navigateur, puis réessayez.';
-    });
-    updateCompletion();
-    const toc = document.querySelector('#lesson-toc-links');
-    const symbols = {
-      default: 'M12 3l9 5v8l-9 5-9-5V8l9-5Zm0 0v18M3 8l9 5 9-5',
-      practice: 'M8 2h8M10 2v7L4 19c-1 2 1 3 2 3h12c1 0 3-1 2-3L14 9V2M7 15h10',
-      summary: 'M5 13l4 4L19 7',
-      warning: 'm12 3 10 18H2L12 3Zm0 6v5m0 3v1',
-    };
-    document
-      .querySelectorAll<HTMLElement>(
-        '[data-pagefind-body] h2, [data-pagefind-body] h3',
-      )
-      .forEach((heading) => {
-        const label = heading.textContent?.toLowerCase() ?? '';
-        const kind = /exercice|pratique|atelier/.test(label)
-          ? 'practice'
-          : /retenir|récapitulatif|synthèse/.test(label)
-            ? 'summary'
-            : /risque|erreur|limite|sécurité/.test(label)
-              ? 'warning'
-              : 'default';
-        const svg = document.createElementNS(
-          'http://www.w3.org/2000/svg',
-          'svg',
-        );
-        for (const [key, value] of Object.entries({
-          class: 'reading-icon',
-          viewBox: '0 0 24 24',
-          fill: 'none',
-          stroke: 'currentColor',
-          'stroke-width': '1.5',
-          'stroke-linecap': 'round',
-          'stroke-linejoin': 'round',
-          'aria-hidden': 'true',
-          'data-pagefind-ignore': '',
-        }))
-          svg.setAttribute(key, value);
-        const path = document.createElementNS(
-          'http://www.w3.org/2000/svg',
-          'path',
-        );
-        path.setAttribute('d', symbols[kind]);
-        svg.append(path);
-        heading.prepend(svg);
-      });
-    document
-      .querySelectorAll<HTMLElement>('[data-pagefind-body] h2[id]')
-      .forEach((heading) => {
-        const link = document.createElement('a');
-        link.href = `#${heading.id}`;
-        link.textContent = heading.textContent;
-        toc?.append(link);
-      });
-  </script>
+      <article id="summary" class="exercise" hidden>
+        <h1 tabindex="-1">Leçon terminée</h1><p>
+          Voici les décisions à garder pour ta prochaine tâche.
+        </p>
+        <ol class="recap">{steps.map((s) => <li>{s.note}</li>)}</ol>
+        <div class="actions">
+          <button id="restart">Refaire l’atelier</button><a
+            class="primary"
+            href={next ? lessonUrl(next.slug) : program}
+            >{next ? 'Leçon suivante' : 'Retour au parcours'}<Icon
+              name="arrow-right"
+            /></a>
+        </div>
+      </article>
+      <details class="reading" data-pagefind-body>
+        <summary
+          >Cours détaillé, exercice et sources <Icon name="expand" /></summary
+        ><div class="prose"><slot /></div>
+      </details>
+      <div class="neighbors">
+        {
+          prev && (
+            <a href={lessonUrl(prev.slug)}>
+              <Icon name="arrow-left" />
+              Leçon précédente
+            </a>
+          )
+        }{
+          next && (
+            <a href={lessonUrl(next.slug)}>
+              Leçon suivante
+              <Icon name="arrow-right" />
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </div>
 </BaseLayout>
+<script>
+  import { initWorkshop } from '../lib/lesson';
+  initWorkshop();
+</script>

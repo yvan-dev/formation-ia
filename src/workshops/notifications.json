@@ -1,0 +1,137 @@
+{
+  "workflow-complet": [
+    {
+      "label": "Cadrer le besoin",
+      "title": "Quand retirer une notification du compteur ?",
+      "text": "Dans notre application, une cloche affiche le nombre de notifications non lues. L’équipe veut ajouter un panneau qui liste les dernières notifications. Tu confies la tâche à un agent.",
+      "quote": "Je vais marquer toutes les notifications comme lues dès l’ouverture du panneau. Le compteur reviendra à zéro.",
+      "ask": "Que réponds-tu à l’agent avant qu’il code ?",
+      "choices": [
+        "D’accord, sauf si le panneau contient plusieurs pages.",
+        "Attends. Vérifions avec l’équipe quelle action signifie « lu ».",
+        "Marque uniquement les éléments visibles comme lus."
+      ],
+      "hints": [
+        "Même sur une page, ouvrir le panneau ne signifie pas que tout a été lu.",
+        "L’agent a pris une décision métier. Pour cet exercice, l’équipe choisit un bouton « Marquer comme lu » sur chaque notification. Ouvrir la liste ne change rien.",
+        "C’est une autre règle possible, mais l’équipe ne l’a pas confirmée. Qui doit choisir le comportement ?"
+      ],
+      "key": 1,
+      "note": "La lecture est une action explicite sur une notification. Ouvrir la liste ne modifie rien."
+    },
+    {
+      "label": "Demander un plan",
+      "title": "Donner le contexte utile",
+      "text": "On travaille avec React, Express, TypeScript et Prisma. Le panneau affiche dix éléments par page. L’équipe accepte un rafraîchissement toutes les 30 secondes. On garde le temps réel pour plus tard.",
+      "sample": "Propose un plan sans écrire de code. Décris les changements du schéma Prisma, de l’API Express et du panneau React. La lecture est explicite et individuelle. Prévois une liste paginée et un compteur global. Signale les hypothèses à valider.",
+      "ask": "Quel ajout rend ce prompt plus utile pour la revue ?",
+      "choices": [
+        "Indique pour chaque étape les fichiers concernés et un test observable.",
+        "Génère aussi tous les fichiers pour que je puisse juger du résultat.",
+        "Propose une architecture temps réel pour anticiper la suite."
+      ],
+      "hints": [
+        "Chaque étape pourra être relue et testée séparément. Vérifie que les fichiers cités existent dans ton projet.",
+        "Le code rendra le plan plus long à évaluer. Demande d’abord un livrable que tu peux vérifier avant toute modification.",
+        "Le temps réel sort du périmètre choisi. Rappelle plutôt la contrainte de 30 secondes."
+      ],
+      "key": 0,
+      "note": "Demander un plan sans code, avec les fichiers concernés, les hypothèses et un test par étape."
+    },
+    {
+      "label": "Relire le plan",
+      "title": "Repérer une hypothèse cachée",
+      "text": "Le plan prévoit bien la migration, une route paginée et un composant React. Imagine maintenant que tu reçoives 12 notifications non lues. Seules les 10 premières sont chargées.",
+      "quote": "Pour éviter une requête supplémentaire, je calculerai le compteur en filtrant les éléments non lus de la page affichée.",
+      "ask": "Quelle correction demander ?",
+      "choices": [
+        "Afficher « 10+ » dès que la page est pleine.",
+        "Charger toutes les pages avant d’afficher le panneau.",
+        "Renvoyer le total non lu du compte avec la page de résultats."
+      ],
+      "hints": [
+        "Une page pleine ne dit rien du nombre de notifications non lues ailleurs.",
+        "Cela peut fonctionner, mais le coût augmente avec tout l’historique. La pagination ne joue plus son rôle.",
+        "Le serveur calcule le total sur toutes les notifications du compte, indépendamment de la page affichée. Dans notre exemple, le badge doit indiquer 12."
+      ],
+      "key": 2,
+      "note": "Le compteur porte sur tout le compte, jamais sur la seule page chargée."
+    },
+    {
+      "label": "Fixer les critères",
+      "title": "Écrire un critère qui peut échouer",
+      "text": "Un réseau lent peut conduire l’application à envoyer la même demande deux fois. Il faut pouvoir rejouer la demande sans modifier le résultat une seconde fois. C’est ce qu’on appelle l’idempotence.",
+      "sample": "Étant donné deux notifications non lues, A et B,\nquand je marque A comme lue, puis que je répète cette action sur A…",
+      "ask": "Quelle suite teste le plus précisément la règle ?",
+      "choices": [
+        "Alors les deux requêtes réussissent.",
+        "Alors le total vaut 1 après chaque requête et B reste non lue.",
+        "Alors le compteur ne devient jamais négatif."
+      ],
+      "hints": [
+        "Une réponse positive ne prouve pas que le total a été préservé.",
+        "Tu contrôles à la fois le total et l’identité de l’élément resté non lu. Cette phrase devient un test de non-régression.",
+        "Un compteur à zéro serait encore positif ou nul, alors que B reste non lue."
+      ],
+      "key": 1,
+      "note": "Avec A et B non lues, deux lectures de A laissent le total à 1 et B non lue."
+    },
+    {
+      "label": "Examiner le code",
+      "title": "Relire un petit changement",
+      "text": "Le service renvoie désormais le total après chaque lecture. L’agent propose ce changement côté interface. Supposons que les requêtes se terminent dans l’ordre.",
+      "code": "const result = await markRead(id)\nsetUnreadCount(count => count - 1)",
+      "ask": "Quelle ligne utiliser après l’appel au service ?",
+      "choices": [
+        "setUnreadCount(result.unreadCount)",
+        "setUnreadCount(count => Math.max(0, count - 1))",
+        "setUnreadCount(visibleItems.filter(n => !n.read).length)"
+      ],
+      "hints": [
+        "Le service renvoie le total du compte après la mise à jour. Pour des appels simultanés, il faudra aussi éviter qu’une réponse ancienne écrase une plus récente.",
+        "Ce garde-fou évite un nombre négatif. Il ne corrige pas la double soustraction lorsque le total passe de 2 à 0.",
+        "La liste visible ne couvre qu’une page. Le badge doit inclure aussi les autres notifications."
+      ],
+      "key": 0,
+      "note": "Afficher le total renvoyé par le service. Prévoir un test distinct pour les réponses reçues dans le désordre."
+    },
+    {
+      "label": "Tester le compteur",
+      "title": "Rejouer deux fois la même action",
+      "text": "Essaie la version proposée et la version corrigée sur les mêmes données. Marque A comme lue deux fois dans chaque version. Observe le compteur après chaque clic. B doit rester non lue.",
+      "sim": true,
+      "ask": "À quel moment le défaut devient-il visible ?",
+      "choices": [
+        "Dès la première lecture de A.",
+        "Uniquement après un rafraîchissement de la page.",
+        "À la deuxième lecture de A, quand le premier compteur affiche 0."
+      ],
+      "hints": [
+        "Après une seule lecture, les deux compteurs valent 1. Il faut rejouer l’action.",
+        "La différence est déjà observable avant de recharger. Compare le badge à l’état de B.",
+        "Tu viens de reproduire le défaut. Dans le projet, automatise la séquence et vérifie aussi le total après rechargement. Cette simulation ne teste pas le serveur réel."
+      ],
+      "key": 2,
+      "note": "Rejouer la même lecture, vérifier B et le total, puis recharger pour contrôler la persistance."
+    },
+    {
+      "label": "Garder une trace",
+      "title": "Expliquer la décision à l’équipe",
+      "text": "Dans deux mois, une autre personne reprendra ce code. Elle verra l’appel au service, mais pas forcément pourquoi on ne soustrait plus 1 dans l’interface.",
+      "sample": "Décision · Le service fournit le total non lu du compte.\nMotif · Une action répétée et la pagination rendent le calcul local fragile.\nLimite · Les nouvelles notifications peuvent mettre 30 secondes à apparaître.",
+      "ask": "Quel événement justifierait de revoir le choix du rafraîchissement périodique ?",
+      "choices": [
+        "Un agent propose une bibliothèque de communication temps réel.",
+        "L’équipe doit désormais signaler les alertes urgentes en moins de 5 secondes.",
+        "Le nombre de notifications par page passe de 10 à 20."
+      ],
+      "hints": [
+        "Un outil disponible ne change pas le besoin. Cherche une contrainte que le mécanisme actuel ne respecte plus.",
+        "Un intervalle de 30 secondes ne permet pas de tenir ce délai. Compare alors un intervalle plus court et les événements envoyés par le serveur, en tenant compte de la charge.",
+        "La taille des pages concerne la liste. Elle ne modifie pas le délai entre deux rafraîchissements."
+      ],
+      "key": 1,
+      "note": "Documenter le choix du rafraîchissement toutes les 30 secondes et le réexaminer si le délai attendu change."
+    }
+  ]
+}

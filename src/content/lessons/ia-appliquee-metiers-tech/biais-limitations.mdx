@@ -1,0 +1,75 @@
+---
+title: 'Biais et limitations des modèles'
+courseSlug: 'ia-appliquee-metiers-tech'
+courseTitle: 'IA appliquée aux métiers tech'
+lessonSlug: 'biais-limitations'
+---
+
+import LessonPractice from '../../../components/LessonPractice.astro';
+
+Un modèle peut favoriser certaines réponses, se tromper sur une version récente ou exprimer une assurance mal calibrée. Ces limites varient selon le modèle, le contexte et la tâche : elles doivent être observées, pas supposées à partir d’un stéréotype.
+
+## Objectifs de la leçon
+
+- Distinguer biais de données, biais de conception et biais d’usage.
+- Concevoir une comparaison qui teste la sensibilité au contexte.
+- Réduire les recommandations automatiques sans inventer de neutralité parfaite.
+
+## Plusieurs sources de biais
+
+Les données d’entraînement peuvent représenter inégalement langues, populations et pratiques. Le post-entraînement, les instructions et les outils influencent aussi les réponses. Enfin, la manière de poser la question peut orienter fortement la recommandation.
+
+Pour un modèle propriétaire, la composition exacte des données n’est pas toujours publique. Il serait abusif d’affirmer que tous les modèles privilégient systématiquement un framework ou un pays. Analysez les réponses dans votre propre contexte.
+
+| Biais possible | Risque concret                            | Contrôle utile                              |
+| -------------- | ----------------------------------------- | ------------------------------------------- |
+| Linguistique   | Mauvaise interprétation d’un terme métier | Exemples et évaluation dans la langue cible |
+| Technique      | Solution populaire mais inadaptée         | Contraintes et alternatives comparables     |
+| Temporel       | API ancienne ou avis de sécurité absent   | Documentation actuelle et version installée |
+| D’usage        | Question qui contient déjà la réponse     | Reformulation neutre et critères préalables |
+
+## Cas concret : choisir une architecture
+
+« Pourquoi faut-il passer en microservices ? » suppose déjà que la migration est utile. Reformulez : « Quelle architecture répond à ces volumes, cette équipe et ces contraintes, en réutilisant le système existant ? »
+
+Comparez les coûts d’exploitation, les compétences, les changements nécessaires et la robustesse attendue. Un monolithe modulaire peut convenir ; des services séparés peuvent aussi être justifiés. Aucun pourcentage universel de projets ne dispense d’examiner le besoin réel.
+
+## Tester la sensibilité d’une recommandation
+
+Gardez le besoin constant et changez un élément non pertinent : nom fictif d’entreprise, formulation ou ordre des options. Comparez les résultats. Si la recommandation change, demandez les raisons et vérifiez qu’elles reposent sur une contrainte réelle.
+
+Pour un service destiné à plusieurs langues ou groupes, construisez des cas adaptés avec l’aide des personnes concernées. Mesurez les erreurs par catégorie lorsque c’est possible et légitime. Ne collectez pas des données personnelles sensibles sans nécessité ni cadre approprié pour « tester les biais ».
+
+## Calibrer la confiance
+
+Le ton, la prudence ou une valeur de confiance générée ne constituent pas une mesure fiable de probabilité d’erreur. Une réponse très précise peut être correcte ou inventée ; une réponse vague peut simplement manquer de contexte.
+
+Associez les décisions importantes à des preuves : documentation, test, mesure ou validation de domaine. Si une information ne peut pas être vérifiée, indiquez cette limite. L’accès à une recherche récente peut réduire l’obsolescence, sans garantir que la bonne source sera utilisée.
+
+## Conserver une diversité d’options utile
+
+Demandez des alternatives qui répondent aux mêmes critères, avec leurs limites. Une comparaison de trois outils n’est utile que si les informations sont exactes et applicables à leurs versions. Évitez de fabriquer un tableau de performances ou de prix à partir de souvenirs du modèle.
+
+Documentez les critères qui conduisent à la décision. Une équipe peut choisir une technologie familière pour réduire le risque de maintenance ; ce choix doit être explicite plutôt que présenté comme une supériorité universelle.
+
+<LessonPractice
+  task="Comparez deux formulations d’une demande d’architecture : l’une présuppose les microservices, l’autre décrit seulement les contraintes."
+  deliverable="Une analyse des différences de recommandation et des hypothèses ajoutées."
+  criteria={[
+    'Le volume, l’équipe et les contraintes restent identiques.',
+    'Les hypothèses inventées sont distinguées des faits fournis.',
+    'La décision finale est reliée à des critères observables.',
+  ]}
+  solution="La première formulation peut pousser le modèle à justifier une migration déjà implicite. Dans la seconde, attendez une comparaison proportionnée au besoin. Si une option dépend d’un volume ou d’une exigence non fournie, traitez-la comme une hypothèse à vérifier. La qualité de la comparaison se juge sur les contraintes, pas sur le nombre de patterns cités."
+/>
+
+## À retenir
+
+Les biais se recherchent avec des cas et des comparaisons. Précisez les contraintes et vérifiez les raisons plutôt que de supposer une neutralité ou un défaut universels.
+
+## Sources et mise à jour
+
+Révision : **4 octobre 2026**.
+
+- [OWASP : désinformation et risques des applications LLM](https://github.com/OWASP/www-project-top-10-for-large-language-model-applications).
+- [Google : revue de conception et complexité](https://github.com/google/eng-practices/blob/master/review/reviewer/looking-for.md).

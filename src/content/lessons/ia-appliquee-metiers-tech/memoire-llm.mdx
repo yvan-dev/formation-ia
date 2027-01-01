@@ -1,0 +1,86 @@
+---
+title: 'Mémoire des LLM : contexte et récupération'
+courseSlug: 'ia-appliquee-metiers-tech'
+courseTitle: 'IA appliquée aux métiers tech'
+lessonSlug: 'memoire-llm'
+---
+
+import LessonPractice from '../../../components/LessonPractice.astro';
+
+Quand un assistant « se souvient », plusieurs mécanismes peuvent être à l’œuvre. Les distinguer évite d’attendre d’une conversation ce qu’elle ne garantit pas, ou de stocker des données sans en maîtriser les conséquences.
+
+## Objectifs de la leçon
+
+- Distinguer paramètres, contexte, mémoire d’application et récupération.
+- Construire un contexte utile sans dépendre d’un historique implicite.
+- Vérifier les sources et les droits d’accès d’un système documentaire.
+
+## Quatre mécanismes à distinguer
+
+| Mécanisme                 | Contenu                                         | Limite principale                               |
+| ------------------------- | ----------------------------------------------- | ----------------------------------------------- |
+| Paramètres du modèle      | Informations apprises pendant l’entraînement    | Pas un registre fiable de votre projet          |
+| Contexte de l’appel       | Instructions, messages et données fournis       | Capacité et pertinence limitées                 |
+| Mémoire d’application     | Préférences ou résumés conservés par un service | Politique de stockage et exactitude à contrôler |
+| Récupération documentaire | Passages recherchés dans des sources            | Qualité de recherche et autorisations           |
+
+La mémoire entre conversations dépend du produit, de sa configuration et du compte. Elle n’est ni toujours présente, ni toujours absente. Vérifiez ce que le service conserve et comment le corriger ou le supprimer.
+
+## La fenêtre de contexte
+
+La fenêtre de contexte limite ce que le modèle peut traiter dans un appel. Les règles exactes varient : certains budgets incluent différents types de tokens et une réserve de sortie. Consultez la documentation de la référence utilisée.
+
+Lorsque la limite approche, l’application peut résumer, tronquer, sélectionner des messages ou refuser la demande. N’affirmez pas que toutes les interfaces suppriment automatiquement les anciens messages. Observez le comportement de votre outil et ses indications d’usage.
+
+Un contexte accepté n’est pas nécessairement un contexte bien exploité. Des informations peuvent être négligées dans une longue conversation. Les expressions « lost in the middle » ou « context rot » décrivent des problèmes observés dans certaines conditions, pas une loi selon laquelle toute session longue devient inutilisable.
+
+## Construire un paquet de contexte
+
+Pour une tâche de développement, réunissez le besoin, les critères de réussite, la version des dépendances et les fichiers réellement concernés. Ajoutez les décisions déjà prises et leurs raisons lorsqu’elles évitent une mauvaise interprétation.
+
+```markdown
+# Reprise de tâche
+
+Objectif : afficher un état vide accessible pour les résultats de recherche.
+Contraintes : conserver la route et le moteur de recherche existants.
+Décision : distinguer zéro résultat d’une erreur réseau.
+État vérifié : le cas nominal fonctionne ; l’erreur reste à traiter.
+À lire : composant de recherche, styles partagés et test du formulaire.
+```
+
+Un résumé peut omettre une contrainte ou inventer une conclusion. Relisez-le avant de le réutiliser. Les décisions importantes gagnent à être versionnées dans le dépôt plutôt que confiées uniquement à une mémoire de conversation.
+
+## RAG : rechercher puis générer
+
+La génération augmentée par récupération, ou **RAG**, recherche des passages et les fournit au modèle. La recherche peut être lexicale, vectorielle ou hybride ; une base vectorielle n’est pas obligatoire.
+
+La récupération doit respecter les droits de l’utilisateur avant que les documents entrent dans le contexte. Une instruction « ne montre pas les données confidentielles » arrive trop tard si des documents non autorisés ont déjà été transmis.
+
+Vérifiez aussi la date, la provenance et la pertinence des passages. Le modèle peut interpréter incorrectement une bonne source ou produire une conclusion qu’elle ne soutient pas. La citation rend la vérification possible ; elle ne garantit pas l’exactitude.
+
+## Cas concret : retrouver une procédure
+
+Un assistant interne trouve deux procédures de déploiement, dont une archivée. La réponse doit distinguer les versions et citer la procédure applicable. Si aucun document autorisé ne répond à la question, le système doit le signaler plutôt que compléter avec une règle inventée.
+
+<LessonPractice
+  task="Préparez une reprise de tâche contenant une décision validée, une hypothèse non vérifiée et deux références de fichiers."
+  deliverable="Un résumé relu que vous pourriez transmettre à une nouvelle session."
+  criteria={[
+    'Décisions et hypothèses sont explicitement séparées.',
+    'Les chemins existent et les versions utiles sont précisées.',
+    'Le résumé ne contient aucun secret ni résultat de test non exécuté.',
+  ]}
+  solution="Écrivez par exemple : décision validée = garder le moteur existant ; hypothèse = l’état vide est géré dans le composant de recherche, à vérifier. N’écrivez pas ‘tests réussis’ si vous n’avez qu’un plan de test. La nouvelle session doit pouvoir reprendre en relisant les deux fichiers indiqués."
+/>
+
+## À retenir
+
+La mémoire est une propriété du système complet. Gardez les décisions importantes dans des sources maîtrisées et fournissez à chaque tâche le contexte nécessaire.
+
+## Sources et mise à jour
+
+Révision : **4 octobre 2026**.
+
+- [LangGraph : état, persistance et mémoire](https://github.com/langchain-ai/langgraph).
+- [OpenAI Agents : gestion de sessions](https://github.com/openai/openai-agents-python).
+- [Google Gen AI : limites et fonctions de contexte](https://github.com/googleapis/python-genai).

@@ -16,6 +16,8 @@ const courses = defineCollection({
     modules: z.array(
       z.object({
         title: z.string(),
+        skill: z.string(),
+        caseStudy: z.string(),
         public: z.enum(['tous', 'profils techniques']).optional(),
         objectifs: z.array(z.string()).optional(),
         livrable: z.string().optional(),
@@ -32,4 +34,13 @@ const courses = defineCollection({
   }),
 });
 
-export const collections = { courses };
+const lessons = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/lessons' }),
+  schema: z.object({
+    title: z.string(),
+    lessonSlug: z.string(),
+    courseSlug: z.string(),
+  }),
+});
+
+export const collections = { courses, lessons };

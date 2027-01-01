@@ -1,0 +1,60 @@
+---
+import { courseUrl, symbols, visibleModules, lessonUrl } from '../lib/course';
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+interface Props {
+  course: CollectionEntry<'courses'>;
+}
+const { course } = Astro.props;
+const modules = visibleModules(course);
+const outcomes = [
+  'Choisir ce que tu confies à l’IA et les décisions que tu gardes.',
+  'Donner le contexte utile et repérer une réponse inventée.',
+  'Guider un agent, relire ses changements et tester le résultat.',
+];
+---
+
+<div class="programme">
+  <section class="shell" id="programme">
+    <div class="caption">
+      <h2>Les étapes du parcours</h2><span
+        >{modules.length} modules · {modules.flatMap((m) => m.lessons).length} leçons</span>
+    </div>
+    <div class="track">
+      {
+        modules.map((m, i) => (
+          <details name="parcours">
+            <summary>
+              <>
+                <span class="stop">
+                  <Icon name={symbols[i]} />
+                </span>
+                <strong>{m.skill}</strong>
+                <span class="skill">{outcomes[i] ?? m.caseStudy}</span>
+                <span class="more">
+                  {m.lessons.length} leçons <Icon name="expand" />
+                </span>
+              </>
+            </summary>
+            <ul>
+              {m.lessons.map((l) => (
+                <li>
+                  <a href={lessonUrl(l.slug)}>
+                    {l.title}
+                    <Icon name="arrow-up" />
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a class="module-row" href={courseUrl + '#module-' + (i + 1)}>
+                  Voir le module {i + 1}
+                  <Icon name="arrow-right" />
+                </a>
+              </li>
+            </ul>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+</div>

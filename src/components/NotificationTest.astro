@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div class="simulation">
+  <div class="models">
+    {
+      ['Proposition initiale', 'Version corrigée'].map((v) => (
+        <div class="model">
+          <>
+            <strong>{v}</strong>
+            <div>
+              <>
+                <Icon name="bell" />
+                <output aria-label="Notifications non lues">2</output>
+              </>
+            </div>
+            <p>A non lue · B non lue</p>
+            <button>Marquer A comme lue</button>
+          </>
+        </div>
+      ))
+    }
+  </div>
+  <div class="reset">
+    <span role="status"
+      >Effectue les deux envois dans chaque version pour répondre.</span
+    ><button>Réinitialiser</button>
+  </div>
+</div>

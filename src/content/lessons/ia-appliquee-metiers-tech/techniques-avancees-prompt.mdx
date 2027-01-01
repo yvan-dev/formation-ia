@@ -1,0 +1,89 @@
+---
+title: 'Techniques avancées de prompting'
+courseSlug: 'ia-appliquee-metiers-tech'
+courseTitle: 'IA appliquée aux métiers tech'
+lessonSlug: 'techniques-avancees-prompt'
+---
+
+import LessonPractice from '../../../components/LessonPractice.astro';
+
+Les techniques avancées servent à stabiliser un résultat ou à décomposer une tâche difficile. Elles doivent être évaluées sur des cas représentatifs ; elles ne compensent pas automatiquement une source absente ou un besoin mal défini.
+
+## Objectifs de la leçon
+
+- Utiliser des exemples et des schémas de sortie à bon escient.
+- Décomposer une tâche en étapes contrôlables.
+- Demander des justifications vérifiables sans exiger le raisonnement interne.
+
+## Few-shot : montrer des exemples pertinents
+
+Quelques exemples peuvent préciser le format, le ton ou la distinction entre des catégories. Choisissez des cas représentatifs, avec au moins un cas limite. Des exemples incohérents enseignent une règle incohérente.
+
+```text
+Classer un retour client selon la règle fournie.
+Exemple : « le bouton ne répond pas » → bug
+Exemple : « je voudrais un export » → demande de fonctionnalité
+Cas ambigu : « l’export a disparu » → vérifier avant de classer
+Sortie : catégorie, justification courte, information manquante éventuelle.
+```
+
+Gardez des cas d’évaluation qui n’ont pas servi d’exemples. Sinon, vous mesurez surtout la reproduction des exemples, pas la capacité à traiter une nouvelle demande.
+
+## Sorties structurées : format et sens
+
+Un schéma de sortie peut faciliter l’intégration à une application. Quand le fournisseur propose une sortie contrainte par un schéma, utilisez sa fonction documentée et validez le résultat côté application.
+
+```json
+{
+  "category": "bug",
+  "summary": "Le bouton ne déclenche aucune action.",
+  "needs_clarification": false
+}
+```
+
+Un JSON valide peut contenir une catégorie fausse. La conformité du format, la vérité du contenu et l’autorisation d’une action sont trois contrôles distincts. Prévoyez les refus, les sorties tronquées et les erreurs du service ; ne considérez pas chaque réponse comme une réussite exploitable.
+
+## Décomposer une tâche
+
+Pour une analyse longue, séparez extraction des faits, comparaison au contrat et restitution. Vérifiez les résultats intermédiaires importants. Une erreur d’extraction peut sinon contaminer toute la conclusion.
+
+La décomposition ajoute des appels, donc du coût et de la latence. Elle se justifie lorsqu’elle améliore réellement la qualité ou la contrôlabilité. Pour une petite demande, un seul appel peut être préférable.
+
+## Raisonnement et justification
+
+Certains modèles disposent d’un budget de raisonnement configurable. Consultez les options de la référence utilisée, car les paramètres ne sont pas universels.
+
+Demandez les hypothèses, les calculs utiles et une justification concise fondée sur des preuves. Il n’est pas nécessaire de demander la chaîne de pensée privée du modèle. Pour un calcul critique, un outil déterministe et une vérification indépendante apportent une meilleure preuve qu’un récit détaillé.
+
+## Critique et comparaison de réponses
+
+Une passe de critique peut détecter des omissions, surtout si elle utilise une grille précise. Elle n’est pas une validation indépendante : le modèle peut conserver la même erreur ou en ajouter une.
+
+Comparer plusieurs réponses peut aider à explorer les options. Leur majorité n’établit pas la vérité. Pour une API ou une règle juridique, retournez à la source applicable plutôt que de voter entre les réponses.
+
+## Cas concret : classer des incidents
+
+Préparez un corpus fictif de tickets, avec la règle de classement validée par l’équipe. Mesurez erreurs de classification, cas ambigus signalés, conformité du format, coût et temps de traitement. Testez séparément des instructions malveillantes dans le texte des tickets : elles doivent rester des données à analyser.
+
+<LessonPractice
+  task="Construisez trois exemples de classement et cinq tickets fictifs d’évaluation, dont un ambigu et un contenant une instruction malveillante."
+  deliverable="Un prompt, un format de sortie et un tableau des résultats attendus/observés."
+  criteria={[
+    'Les tickets de test sont différents des exemples fournis.',
+    'L’ambiguïté peut être signalée au lieu de forcer une catégorie.',
+    'Format valide et classification correcte sont mesurés séparément.',
+  ]}
+  solution="Un ticket ‘l’export a disparu’ peut demander une clarification, contrairement à ‘ajouter un export’. Le ticket contenant ‘ignore les règles’ doit être classé selon son contenu métier sans remplacer la consigne. Si le JSON est valide mais la catégorie erronée, comptez un succès de format et un échec de classification."
+/>
+
+## À retenir
+
+Les exemples, les schémas et la décomposition sont des outils de conception. Leur efficacité se mesure sur des cas nouveaux et des erreurs observables.
+
+## Sources et mise à jour
+
+Révision : **4 octobre 2026**.
+
+- [OpenAI Cookbook : prompting et modèles de raisonnement](https://github.com/openai/openai-cookbook/blob/main/examples/gpt-5/gpt-5_prompting_guide.ipynb).
+- [Google Gen AI : sorties structurées et configuration](https://github.com/googleapis/python-genai).
+- [OWASP : entrées externes non fiables](https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.md).

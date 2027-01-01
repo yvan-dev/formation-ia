@@ -1,139 +1,114 @@
 ---
-import Icon from '../components/Icon.astro';
 import '../styles/global.css';
-import displayFont from '../assets/fonts/dm-sans.woff2?url';
+import Icon from '../components/Icon.astro';
+import { base, courseUrl } from '../lib/course';
 interface Props {
   title: string;
   description?: string;
 }
 const {
   title,
-  description = 'Un parcours concret pour mieux concevoir, coder et décider avec l’IA.',
+  description = 'Chez AOT, apprenons à cadrer, guider et vérifier le travail d’un agent IA.',
 } = Astro.props;
-const base = import.meta.env.BASE_URL;
-const relativePath = Astro.url.pathname.slice(base.length).replace(/\/$/, '');
-const isCourse =
-  relativePath.startsWith('courses/') || relativePath.startsWith('lessons/');
+const path = Astro.url.pathname.slice(base.length);
+const home = !path;
+const quiz = path.startsWith('quiz-niveau');
 ---
 
 <!doctype html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="light">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
-    <link
-      rel="preload"
-      href={displayFont}
-      as="font"
-      type="font/woff2"
-      crossorigin
+    <meta charset="UTF-8" /><meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <meta name="description" content={description} /><link
+      rel="icon"
+      href={base + 'brand/logo-mark.svg'}
     />
     <title>{title} | AOT Academy</title>
     <script is:inline>
       try {
-        const theme = localStorage.getItem('aot-theme');
-        document.documentElement.dataset.theme =
-          theme === 'light' ? 'light' : 'dark';
+        if (localStorage.getItem('aot-theme') === 'dark')
+          document.documentElement.dataset.theme = 'dark';
       } catch {
-        /* The default theme also works without storage. */
+        /* Thème clair sans stockage. */
       }
     </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Aller au contenu</a>
-    <header class="site-header">
-      <div class="container-shell header-inner">
-        <a class="brand" href={base} aria-label="AOT Academy — Accueil">
-          <img
-            src={`${base}brand/logo-mark.svg`}
-            width="34"
-            height="34"
-            alt=""
-          />
-          <span>AOT<span class="brand-secondary">Academy</span></span>
-        </a>
-        <nav class="navigation" aria-label="Navigation principale">
-          <a href={base} aria-current={relativePath === '' ? 'page' : undefined}
-            >Accueil</a
-          >
-          <a
-            href={`${base}courses/ia-appliquee-metiers-tech`}
-            aria-current={isCourse ? 'page' : undefined}>Le parcours</a
-          >
-          <a
-            class="mobile-quiz-link"
-            href={`${base}quiz-niveau`}
-            aria-current={relativePath === 'quiz-niveau' ? 'page' : undefined}
-            >Me positionner</a
-          >
-        </nav>
-        <div class="header-actions">
-          <button
-            id="theme-toggle"
-            class="icon-button"
-            type="button"
-            aria-label="Basculer le thème : activer le mode clair"
-            title="Activer le mode clair"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              aria-hidden="true"
-              ><circle cx="12" cy="12" r="4"></circle><path
-                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
-              ></path></svg
+    <nav class="site-header" aria-label="Navigation principale">
+      <a
+        class="brand"
+        href={base}
+        aria-label="AOT Academy, accueil"
+        aria-current={home ? 'page' : undefined}
+        ><img
+          src={base + 'brand/logo-mark.svg'}
+          width="36"
+          height="36"
+          alt=""
+        />AOT Academy</a
+      >
+      <div class="links">
+        <a href={courseUrl} aria-current={!home && !quiz ? 'page' : undefined}
+          >Formation</a
+        >
+        {
+          home ? (
+            <a class="levels-link" href="#niveaux">
+              Niveaux de maturité
+            </a>
+          ) : (
+            <a
+              href={base + 'quiz-niveau/'}
+              aria-current={quiz ? 'page' : undefined}
             >
-          </button>
-          <a
-            class="btn-primary header-quiz"
-            href={`${base}quiz-niveau`}
-            aria-current={relativePath === 'quiz-niveau' ? 'page' : undefined}
-            >Me positionner <span aria-hidden="true"
-              ><Icon name="arrow-up" /></span
-            ></a
-          >
-        </div>
+              Quiz
+            </a>
+          )
+        }
+        <button
+          type="button"
+          aria-label="Basculer le thème sombre"
+          id="theme-toggle"><Icon name="moon" /><Icon name="sun" /></button
+        >
       </div>
-    </header>
+    </nav>
     <main id="main" tabindex="-1"><slot /></main>
-    <footer class="site-footer">
-      <div class="container-shell footer-inner">
-        <span>AOT Academy · Think. Act. Code.</span>
-        <span
-          >© {new Date().getFullYear()} · Accompagnement IA pour équipes tech</span
-        >
-        <a class="text-link" href={`${base}courses/ia-appliquee-metiers-tech`}
-          >Explorer le parcours <span aria-hidden="true"
-            ><Icon name="arrow-up" /></span
-          ></a
-        >
-      </div>
+    <footer>
+      <span>AOT Academy</span><a href={home ? courseUrl : base}
+        >{home ? 'Consulter la formation' : 'Retour à l’accueil'}<Icon
+          name="arrow-right"
+        /></a>
     </footer>
     <script>
-      const toggle = document.querySelector<HTMLButtonElement>('#theme-toggle');
       const root = document.documentElement;
-      function updateThemeLabel() {
-        const label = `Activer le mode ${root.dataset.theme === 'dark' ? 'clair' : 'sombre'}`;
-        toggle?.setAttribute(
-          'aria-label',
-          `Basculer le thème : ${label.toLowerCase()}`,
+      const toggle =
+        document.querySelector<HTMLButtonElement>('#theme-toggle')!;
+      function sync() {
+        toggle.setAttribute(
+          'aria-pressed',
+          String(root.dataset.theme === 'dark'),
         );
-        if (toggle) toggle.title = label;
       }
-      toggle?.addEventListener('click', () => {
+      sync();
+      toggle.onclick = () => {
         root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        sync();
         try {
           localStorage.setItem('aot-theme', root.dataset.theme);
         } catch {
-          /* Keep the current choice for this page. */
+          /* Thème limité à cette page. */
         }
-        updateThemeLabel();
-      });
-      updateThemeLabel();
+      };
     </script>
   </body>
 </html>
+<style>
+  [data-theme='light'] #theme-toggle :global(svg:last-child),
+  [data-theme='dark'] #theme-toggle :global(svg:first-child) {
+    display: none;
+  }
+</style>

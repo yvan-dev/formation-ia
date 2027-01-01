@@ -1,0 +1,86 @@
+---
+title: "De l'assistant à l'agent"
+courseSlug: 'ia-appliquee-metiers-tech'
+courseTitle: 'IA appliquée aux métiers tech'
+lessonSlug: 'assistant-vs-agent'
+---
+
+import LessonPractice from '../../../components/LessonPractice.astro';
+
+Un assistant répond à une demande dans une application. Un agent utilise un modèle pour décider d’actions et poursuivre un objectif en observant leurs résultats. La différence utile porte sur la boucle d’exécution et le contrôle, pas sur une séparation absolue entre deux familles de produits.
+
+## Objectifs de la leçon
+
+- Reconnaître une boucle agentique dans un outil.
+- Définir les limites d’autonomie nécessaires.
+- Vérifier que les permissions sont réellement appliquées.
+
+## Une continuité de capacités
+
+Un assistant peut consulter des fichiers, utiliser une recherche ou appeler des outils. Un agent peut être limité à la lecture, fonctionner sans mémoire persistante ou demander une décision à chaque action sensible. Les capacités dépendent du produit et de sa configuration.
+
+| Aspect    | Question à poser                                                 |
+| --------- | ---------------------------------------------------------------- |
+| Contexte  | Quels fichiers ou messages sont réellement fournis ?             |
+| Outils    | Quels appels sont disponibles et avec quels paramètres ?         |
+| Autonomie | Quelles décisions peuvent être prises sans nouvelle validation ? |
+| Mémoire   | Quel état est conservé, où et combien de temps ?                 |
+| Contrôle  | Quelles restrictions sont imposées par l’environnement ?         |
+
+## La boucle agentique
+
+```text
+Objectif → observation → proposition d’action
+                           ↓
+              contrôle d’accès et validation
+                           ↓
+                  exécution de l’outil
+                           ↓
+              résultat → suite ou arrêt
+```
+
+La sortie du modèle est une proposition d’appel. Le logiciel qui exécute l’outil doit vérifier les permissions et les arguments, y compris lorsque le modèle semble suivre correctement les instructions.
+
+Une boucle sans limite peut répéter une erreur, consommer un budget ou accumuler des changements. Définissez des conditions d’arrêt : réussite vérifiée, budget dépassé, manque d’autorisation ou incertitude bloquante.
+
+## Cas concret : préparer une PR de documentation
+
+La mission est de mettre à jour un guide à partir du code existant. L’agent peut lire les sources, modifier le guide et vérifier le rendu. Il n’a pas besoin de données de production ni d’un accès de déploiement.
+
+Si la demande autorise la création de la PR, l’agent peut la préparer et l’ouvrir. Il ne doit pas en déduire l’autorisation de merger. Distinguez les actions réversibles prévues par la mission des effets externes sensibles.
+
+## Configurer l’autonomie dans l’outil
+
+Dans Claude Code, la commande `/permissions` permet d’examiner les règles, et les modes de permissions modifient le traitement des appels. Les noms, la portée et les options évoluent : vérifiez la documentation de votre version.
+
+N’utilisez pas une option inventée comme `--auto-accept`, et ne désactivez pas toutes les protections simplement pour éviter des interruptions. Préautorisez les commandes nécessaires et limitez les chemins, le réseau et les identifiants selon le besoin. Les instructions dans `CLAUDE.md` ne modifient pas les permissions effectives.
+
+Les mêmes principes s’appliquent aux autres outils, même si leur syntaxe diffère. Une phrase « lecture seule » n’est pas suffisante si l’environnement conserve des outils d’écriture ou des identifiants donnant accès à un service distant.
+
+## Observer et reprendre
+
+Conservez une trace des actions, des résultats et des décisions, en excluant les secrets. Un état de reprise doit distinguer travail réalisé et travail prévu. Avant de reprendre une tâche interrompue, vérifiez ce qui a déjà été exécuté pour éviter les doublons.
+
+Pour un agent de code, la trace doit rendre visibles les fichiers modifiés et les contrôles. Pour un agent métier, elle doit aussi couvrir les effets externes : un message peut avoir été envoyé même si la réponse finale n’apparaît pas.
+
+<LessonPractice
+  task="Définissez le périmètre d’un agent qui prépare une PR de documentation sans modifier l’application ni publier le site."
+  deliverable="Une mission, une liste d’outils nécessaires et deux conditions d’arrêt."
+  criteria={[
+    'Les écritures sont limitées à la documentation par la configuration disponible.',
+    'La création de PR est distinguée du merge et du déploiement.',
+    'Le budget et l’absence d’information sont traités explicitement.',
+  ]}
+  solution="Autorisez la lecture des sources et l’écriture dans le guide concerné ; autorisez le build si nécessaire au rendu. La mission peut inclure l’ouverture d’une PR, sans merge. Arrêtez si le changement exige une modification de production hors périmètre ou si les sources ne permettent pas de décrire le comportement ; consignez ce qui manque."
+/>
+
+## À retenir
+
+L’agent ajoute une boucle d’action. Sa qualité dépend autant de la configuration, des limites et des observations que du modèle.
+
+## Sources et mise à jour
+
+Révision : **4 octobre 2026**.
+
+- [OpenAI Agents : boucle, outils, sessions et contrôles](https://github.com/openai/openai-agents-python).
+- [Claude Code : permissions et modes](https://code.claude.com/docs/en/permissions).

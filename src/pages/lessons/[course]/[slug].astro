@@ -1,0 +1,49 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import LessonLayout from '../../../layouts/LessonLayout.astro';
+import { visibleModules } from '../../../lib/course';
+import { workshops } from '../../../lib/workshops';
+
+export async function getStaticPaths() {
+  const lessons = await getCollection('lessons');
+  const courses = await getCollection('courses');
+  return courses.flatMap((course) => {
+    const modules = visibleModules(course);
+    const all = modules.flatMap((m) => m.lessons);
+    for (const item of course.data.modules.flatMap((m) => m.lessons)) {
+      if (!workshops.has(item.slug))
+        throw new Error('Atelier manquant : ' + item.slug);
+      if (
+        !lessons.some(
+          (l) =>
+            l.data.courseSlug === course.id && l.data.lessonSlug === item.slug,
+        )
+      )
+        throw new Error('Leçon manquante : ' + item.slug);
+    }
+    return all.map(({ slug }) => ({
+      params: { course: course.id, slug },
+      props: {
+        course,
+        lesson: lessons.find(
+          (l) => l.data.lessonSlug === slug && l.data.courseSlug === course.id,
+        )!,
+      },
+    }));
+  });
+}
+interface Props {
+  course: CollectionEntry<'courses'>;
+  lesson: CollectionEntry<'lessons'>;
+}
+const { course, lesson } = Astro.props;
+const { Content } = await render(lesson);
+---
+
+<LessonLayout
+  course={course}
+  slug={lesson.data.lessonSlug}
+  steps={workshops.get(lesson.data.lessonSlug)!}
+>
+  <Content />
+</LessonLayout>

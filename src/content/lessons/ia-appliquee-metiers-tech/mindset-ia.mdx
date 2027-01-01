@@ -1,0 +1,73 @@
+---
+title: 'Travailler avec l’IA en gardant son jugement'
+courseSlug: 'ia-appliquee-metiers-tech'
+courseTitle: 'IA appliquée aux métiers tech'
+lessonSlug: 'mindset-ia'
+---
+
+import LessonPractice from '../../../components/LessonPractice.astro';
+
+L’IA peut proposer une solution avant que vous ayez fini de formuler le problème. Cette rapidité est utile, mais elle peut vous pousser à accepter la première réponse plausible. Le réflexe professionnel consiste à conserver le jugement sur le besoin, les compromis et le résultat.
+
+## Objectifs de la leçon
+
+- Séparer la proposition du modèle d’une décision validée.
+- Choisir des tâches adaptées à l’assistance.
+- Mesurer le travail complet, corrections comprises.
+
+## Répartir le travail explicitement
+
+Le modèle peut aider à explorer des pistes, reformuler une spécification, produire un brouillon, préparer des tests ou expliquer un échec. Vous apportez les contraintes du projet, les attentes des utilisateurs et la responsabilité de la validation.
+
+Cette répartition varie selon le métier et l’organisation. Il serait excessif d’affirmer que l’IA remplace toujours, ou ne remplace jamais, une activité professionnelle. Dans ce parcours, l’objectif est concret : améliorer une tâche sans perdre la maîtrise de sa qualité.
+
+| Moment       | Apport possible de l’IA              | Décision de l’équipe                    |
+| ------------ | ------------------------------------ | --------------------------------------- |
+| Cadrage      | Questions, alternatives, hypothèses  | Besoin et périmètre                     |
+| Production   | Code ou contenu initial              | Acceptation des changements             |
+| Vérification | Tests proposés, anomalies candidates | Preuves suffisantes et risques restants |
+| Livraison    | Description de PR, documentation     | Autorisation de publication             |
+
+## Cas concret : une validation de formulaire
+
+Le modèle propose une expression régulière complexe pour une adresse email. Elle semble professionnelle, mais vous devez d’abord préciser le besoin : validation de forme, vérification de délivrabilité ou preuve de possession ? Ces trois objectifs demandent des mécanismes différents.
+
+Vous pouvez demander une solution conforme au validateur déjà utilisé, puis vérifier les cas attendus et les messages accessibles. L’envoi d’un lien de confirmation serait une autre fonctionnalité, avec un service et une politique d’expiration. La sophistication du code n’est pas une mesure de pertinence.
+
+## Éviter l’acceptation automatique
+
+Avant de retenir une proposition, formulez ce que vous souhaitez observer. Cherchez ensuite une preuve indépendante : documentation de la version installée, test de comportement, comparaison au contrat ou revue d’un collègue.
+
+Une deuxième réponse du même modèle, même plus assurée, n’est pas une preuve indépendante. Une explication convaincante peut accompagner une erreur. À l’inverse, une formulation prudente ne signifie pas nécessairement que la réponse est fausse : jugez le contenu et ses éléments de vérification.
+
+## Préserver ses compétences
+
+Après une modification, vous devez pouvoir expliquer le comportement, les cas limites et la raison du choix. Si vous ne le pouvez pas, utilisez le modèle pour vous aider à comprendre puis vérifiez cette explication dans les fichiers concernés.
+
+Alternez les tâches assistées avec des exercices de lecture et de résolution personnelle. Sur un sujet nouveau, demandez un exemple minimal avant d’accepter une abstraction plus complexe. L’objectif n’est pas de mémoriser chaque ligne : c’est de rester capable de diagnostiquer et de maintenir le système.
+
+## Mesurer le coût complet
+
+Chronométrez le cadrage, la génération, la revue, les corrections et la vérification. Notez aussi les défauts restants et les éventuels changements inutiles. Vous pourrez ainsi voir quels usages sont bénéfiques et lesquels ajoutent du travail.
+
+<LessonPractice
+  task="Demandez une validation d’email pour un formulaire fictif, puis distinguez validation de forme, délivrabilité et possession de l’adresse."
+  deliverable="Une décision de conception et trois cas de test correspondant au besoin choisi."
+  criteria={[
+    'Le besoin exact est formulé avant de choisir une technique.',
+    'Les cas de test portent sur un comportement utilisateur.',
+    'L’explication distingue les capacités de la validation locale et celles d’un email de confirmation.',
+  ]}
+  solution="Pour une simple validation de forme, réutilisez le validateur du projet et testez une valeur acceptable, une valeur invalide et un champ requis vide. Cela ne prouve pas que la boîte existe ni que l’utilisateur la possède. La possession demande un mécanisme de confirmation distinct."
+/>
+
+## À retenir
+
+Une réponse IA est une proposition à évaluer. La compétence consiste à définir le bon problème et à obtenir des preuves suffisantes pour prendre une décision.
+
+## Sources et mise à jour
+
+Révision : **4 octobre 2026**.
+
+- [Google Engineering Practices : ce qu’une revue de code doit examiner](https://github.com/google/eng-practices/blob/master/review/reviewer/looking-for.md).
+- [Guide de prompting OpenAI : cadrage et vérification](https://github.com/openai/openai-cookbook/blob/main/examples/gpt-5/gpt-5_prompting_guide.ipynb).
