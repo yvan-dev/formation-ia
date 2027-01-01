@@ -44,7 +44,14 @@ jobs:
         env:
           TEST_BUILT: '1'
 
+      - name: Test unpublished workshops on feature branches
+        if: github.ref != 'refs/heads/main'
+        run: npm run test:e2e -- e2e/workshops.spec.ts e2e/curriculum.spec.ts --timeout=150000
+        env:
+          TEST_DEV: '1'
+
       - name: Upload artifact
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist

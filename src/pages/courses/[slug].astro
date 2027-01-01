@@ -4,15 +4,18 @@ import { base, lessonUrl, visibleModules, symbols } from '../../lib/course';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import '../../styles/course.css';
+
 export async function getStaticPaths() {
   return (await getCollection('courses')).map((course) => ({
     params: { slug: course.id },
     props: { course },
   }));
 }
+
 interface Props {
   course: CollectionEntry<'courses'>;
 }
+
 const { course } = Astro.props;
 const modules = visibleModules(course);
 const lessons = modules.flatMap((m) => m.lessons.map((l) => l.slug));
@@ -22,123 +25,168 @@ const featured = lessons.includes('workflow-complet')
 const active = modules.findIndex((m) =>
   m.lessons.some((l) => l.slug === featured),
 );
+const introductoryCases = [
+  'L’équipe veut afficher les notifications non lues. Qui décide du moment où une notification passe au statut « lue » ? Apprends à distinguer les règles métier des choix que tu peux déléguer.',
+  'Pour préparer le panneau de notifications, l’agent a besoin de connaître la taille des pages et la fréquence de mise à jour. Apprends à lui donner le contexte utile et à repérer ce qu’il invente.',
+];
 ---
 
 <BaseLayout title="Développer avec l’IA">
-  <header class="hero">
-    <div class="cover">
-      <div>
-        <h1>Développer<br />avec l’IA</h1>
-        <p>
-          Du premier prompt à la revue de code, suis un même ticket. Dans
-          l’atelier, tu devras débusquer un bug que l’agent a laissé passer.
-        </p>
-        <div class="action">
-          <a id="go" href={lessonUrl(featured)}
-            ><b>Essayer l’atelier</b><Icon name="arrow-right" /></a
-          ><span>{course.data.prerequis?.split('.')[0]}</span>
+  <div class="course-page">
+    <header class="hero">
+      <div class="cover">
+        <div>
+          <h1>Développer<br />avec l’IA</h1>
+          <p>
+            Du premier prompt à la revue de code, suis un même ticket en trois
+            modules. Dans l’atelier, tu devras débusquer un bug que l’agent a
+            laissé passer.
+          </p>
+          <div class="action">
+            <a id="go" href={lessonUrl(featured)}>
+              <span class="cta-label">Essayer l’atelier</span>
+              <Icon name="arrow-right" />
+            </a>
+            <span>7 étapes guidées</span>
+          </div>
         </div>
-      </div><img
-        src={base + 'images/refuge.webp'}
-        width="2106"
-        height="747"
-        fetchpriority="high"
-        alt=""
-      />
-    </div>
-  </header>
-  <section
-    class="shell"
-    id="curriculum"
-    data-course-progress={course.id}
-    data-lessons={JSON.stringify(lessons)}
-  >
-    <div>
-      <h2>Ton parcours</h2><div class="stats">
-        {modules.length} modules · <span id="progress-text" data-progress-text
-          >0 / {lessons.length} leçons</span
-        > terminées
+        <img
+          src={base + 'images/refuge.webp'}
+          width="2106"
+          height="747"
+          fetchpriority="high"
+          alt=""
+        />
       </div>
-      <div role="tablist" aria-label="Modules" aria-orientation="vertical">
-        {
-          modules.map((m, i) => (
-            <button
-              id={'module-' + (i + 1)}
-              role="tab"
-              disabled
-              aria-selected={i === active}
-              tabindex={i === active ? 0 : -1}
-              aria-controls={'panel-' + i}
-            >
-              <>
+    </header>
+
+    <section
+      class="shell"
+      id="curriculum"
+      aria-labelledby="curriculum-title"
+      data-course-progress={course.id}
+      data-lessons={JSON.stringify(lessons)}
+    >
+      <div>
+        <h2 id="curriculum-title">Ton parcours</h2>
+        <div class="stats">
+          {modules.length} modules ·
+          <span id="lesson-total" aria-hidden="true"
+            >{lessons.length} leçons</span
+          >
+          <span
+            id="progress-text"
+            class="course-sr-only"
+            data-progress-text
+            aria-live="polite">0 / {lessons.length} leçons</span
+          >
+          <span id="progress-suffix" hidden> terminées</span>
+        </div>
+        <div role="tablist" aria-label="Programme" aria-orientation="vertical">
+          {
+            modules.map((m, i) => (
+              <button
+                type="button"
+                id={'module-' + (i + 1)}
+                role="tab"
+                disabled
+                aria-selected={i === active}
+                tabindex={i === active ? 0 : -1}
+                aria-controls={'panel-' + i}
+              >
                 <span class="stop">
-                  <Icon name={symbols[i]} />
+                  <Icon name={symbols[i] ?? 'book'} />
                 </span>
-                <span>
-                  <>
-                    <small>
-                      Module {i + 1} · {m.lessons.length} leçons
-                    </small>
-                    <strong>{m.skill}</strong>
-                  </>
+                <span class="module-label">
+                  <small>
+                    Module {i + 1} · {m.lessons.length} leçons
+                  </small>
+                  <strong>{m.skill}</strong>
                 </span>
                 <Icon name="arrow-right" />
-              </>
-            </button>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <div class="detail" data-lesson-nav={course.id}>
+        {
+          modules.map((m, i) => (
+            <div
+              id={'panel-' + i}
+              role="tabpanel"
+              aria-labelledby={'module-' + (i + 1)}
+              hidden={i !== active}
+            >
+              <h3>
+                <Icon name="bell" />
+                {i < 3 ? 'Le ticket des notifications' : m.skill}
+              </h3>
+              <p>{introductoryCases[i] ?? m.caseStudy}</p>
+              <ol>
+                {m.lessons.map((l, j) => (
+                  <li>
+                    <a
+                      href={lessonUrl(l.slug)}
+                      class:list={{ pilot: l.slug === featured }}
+                      data-lesson-item={l.slug}
+                      data-lesson-slug={l.slug}
+                    >
+                      <small class="lesson-number">
+                        {String(j + 1).padStart(2, '0')}
+                      </small>
+                      <span class="lesson-title">
+                        {l.title.replaceAll(':', ' :')}
+                      </span>
+                      {l.slug === featured && (
+                        <span class="lesson-badge">Atelier</span>
+                      )}
+                      <span hidden data-completion-status>
+                        Terminée
+                      </span>
+                      <Icon
+                        name={l.slug === featured ? 'arrow-right' : 'arrow-up'}
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              <small class="note">
+                <Icon name="arrow-up" />
+                Les autres leçons s’ouvrent sur ce site.
+              </small>
+            </div>
           ))
         }
       </div>
-    </div>
-    <div class="detail" data-lesson-nav={course.id}>
-      {
-        modules.map((m, i) => (
-          <div
-            id={'panel-' + i}
-            role="tabpanel"
-            aria-labelledby={'module-' + (i + 1)}
-            hidden={i !== active}
-          >
-            <>
-              <h3>
-                <Icon name="bell" />
-                Le ticket des notifications
-              </h3>
-              <p>{m.caseStudy}</p>
-            </>
-            <ol>
-              {m.lessons.map((l, j) => (
-                <li>
-                  <a
-                    href={lessonUrl(l.slug)}
-                    class:list={{ pilot: l.slug === featured }}
-                    data-lesson-item={l.slug}
-                    data-lesson-slug={l.slug}
-                  >
-                    <small>{String(j + 1).padStart(2, '0')}</small>
-                    {l.title}
-                    <span hidden data-completion-status>
-                      Terminée
-                    </span>
-                    <Icon name="arrow-right" />
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))
-      }
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>
+
 <script>
   import {
     refreshProgress,
     readProgress,
     lastLesson,
   } from '../../lib/progress';
+
+  const curriculum = document.querySelector<HTMLElement>('#curriculum')!;
   const tabs = Array.from(
-    document.querySelectorAll<HTMLButtonElement>('[role=tab]'),
+    curriculum.querySelectorAll<HTMLButtonElement>('[role=tab]'),
   );
+  const lessonLinks = Array.from(
+    curriculum.querySelectorAll<HTMLAnchorElement>('[data-lesson-item]'),
+  );
+  const course = curriculum.dataset.courseProgress!;
+  const resume = document.querySelector<HTMLAnchorElement>('#go')!;
+  const resumeLabel = resume.querySelector<HTMLElement>('.cta-label')!;
+  const defaultHref = resume.href;
+  const defaultLabel = resumeLabel.textContent;
+  const progressText = document.querySelector<HTMLElement>('#progress-text')!;
+  const lessonTotal = document.querySelector<HTMLElement>('#lesson-total')!;
+  const progressSuffix =
+    document.querySelector<HTMLElement>('#progress-suffix')!;
+
   function select(tab: HTMLButtonElement) {
     tabs.forEach((t) => {
       const selected = t === tab;
@@ -148,8 +196,8 @@ const active = modules.findIndex((m) =>
         !selected;
     });
   }
+
   tabs.forEach((tab, i) => {
-    tab.disabled = false;
     tab.onclick = () => {
       select(tab);
       history.replaceState(null, '', '#' + tab.id);
@@ -169,32 +217,41 @@ const active = modules.findIndex((m) =>
       tabs[index].focus();
     };
   });
+
   function update() {
     refreshProgress();
-    const course =
-      document.querySelector<HTMLElement>('#curriculum')!.dataset
-        .courseProgress!;
+    const completed = readProgress(course);
+    const hasProgress = lessonLinks.some((link) =>
+      completed.includes(link.dataset.lessonItem!),
+    );
+    lessonTotal.hidden = hasProgress;
+    progressText.classList.toggle('course-sr-only', !hasProgress);
+    progressSuffix.hidden = !hasProgress;
+
     const last = lastLesson(course);
-    const link = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>('[data-lesson-item]'),
-    ).find((el) => el.dataset.lessonItem === last);
+    const link = lessonLinks.find((el) => el.dataset.lessonItem === last);
     const target = tabs.find((tab) => '#' + tab.id === location.hash);
     if (target) select(target);
-    if (link && last && !readProgress(course).includes(last)) {
-      const resume = document.querySelector<HTMLAnchorElement>('#go')!;
+
+    resume.href = defaultHref;
+    resumeLabel.textContent = defaultLabel;
+    if (link && last && !completed.includes(last)) {
       resume.href = link.href;
-      resume.querySelector('b')!.textContent = 'Reprendre ma leçon';
-      if (!target)
-        select(
-          tabs.find(
-            (t) =>
-              t.id ===
-              link.closest('[role=tabpanel]')!.getAttribute('aria-labelledby'),
-          )!,
+      resumeLabel.textContent = 'Reprendre ma leçon';
+      if (!target) {
+        const tab = tabs.find(
+          (t) =>
+            t.id ===
+            link.closest('[role=tabpanel]')!.getAttribute('aria-labelledby'),
         );
+        if (tab) select(tab);
+      }
     }
   }
+
   window.addEventListener('pageshow', update);
   window.addEventListener('hashchange', update);
+  window.addEventListener('lesson-completed', update);
   update();
+  tabs.forEach((tab) => (tab.disabled = false));
 </script>

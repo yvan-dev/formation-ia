@@ -10,9 +10,9 @@ export function visibleModules(course: CollectionEntry<'courses'>) {
   );
 }
 export const symbols = [
-  'target',
-  'chat',
-  'check',
+  'frame',
+  'dialog',
+  'tick',
   'layers',
   'shield',
   'book',

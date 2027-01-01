@@ -35,13 +35,17 @@ test('navigation and light default persist on mobile', async ({ page }) => {
   await expect(page.locator('.brand')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.getByRole('button', { name: /Basculer/ }).click();
-  await page.getByRole('link', { name: 'Formation', exact: true }).click();
-  await expect(page.locator('.links [aria-current]')).toHaveText('Formation');
+  await page.getByRole('link', { name: 'Programme', exact: true }).click();
+  await expect(page.locator('#programme')).toBeInViewport();
+  await page.getByRole('link', { name: 'Consulter la formation' }).click();
+  await expect(page.locator('.links [aria-current]')).toHaveText('Programme');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('link', { name: 'Quiz', exact: true }).click();
-  await expect(page.locator('.links [aria-current]')).toHaveText('Quiz');
+  await expect(page.locator('.links [aria-current]')).toHaveAccessibleName(
+    'Quiz',
+  );
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 test('module deep links and maturity goals', async ({ page }) => {
@@ -105,6 +109,11 @@ for (const points of [0, 1, 2, 3, 4]) {
     await expect(page.locator('.quiz-diagnostic p')).toHaveCount(2);
     await expect(page.locator('.quiz-plan li')).toHaveCount(3);
     await expect(page.locator('.quiz-recommendation')).not.toBeEmpty();
+    const destination = await page
+      .getByRole('link', { name: 'Commencer la leçon' })
+      .getAttribute('href');
+    expect(destination).toMatch(/^\/formation-ia\/lessons\//);
+    expect((await page.request.get(destination!)).status()).toBe(200);
     expect(
       await page.evaluate(() => localStorage.getItem('placement_quiz_level')),
     ).toBe(String(points + 1));

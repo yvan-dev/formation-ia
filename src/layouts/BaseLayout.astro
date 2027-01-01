@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
 import { base, courseUrl } from '../lib/course';
+import display from '../assets/fonts/barlow-condensed.woff2?url';
+import sans from '../assets/fonts/dm-sans.woff2?url';
 interface Props {
   title: string;
   description?: string;
@@ -13,26 +15,35 @@ const {
 const path = Astro.url.pathname.slice(base.length);
 const home = !path;
 const quiz = path.startsWith('quiz-niveau');
+const course = path.startsWith('courses/');
+const program = home ? '#programme' : course ? '#curriculum' : courseUrl;
 ---
 
 <!doctype html>
 <html lang="fr" data-theme="light">
   <head>
-    <meta charset="UTF-8" /><meta
-      name="viewport"
-      content="width=device-width, initial-scale=1"
-    />
-    <meta name="description" content={description} /><link
-      rel="icon"
-      href={base + 'brand/logo-mark.svg'}
-    />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href={base + 'brand/logo-mark.svg'} />
+    {
+      [display, sans].map((href) => (
+        <link
+          rel="preload"
+          href={href}
+          as="font"
+          type="font/woff2"
+          crossorigin
+        />
+      ))
+    }
     <title>{title} | AOT Academy</title>
     <script is:inline>
       try {
         if (localStorage.getItem('aot-theme') === 'dark')
           document.documentElement.dataset.theme = 'dark';
       } catch {
-        /* Thème clair sans stockage. */
+        /* Le thème clair reste disponible si le stockage est bloqué. */
       }
     </script>
   </head>
@@ -52,12 +63,12 @@ const quiz = path.startsWith('quiz-niveau');
         />AOT Academy</a
       >
       <div class="links">
-        <a href={courseUrl} aria-current={!home && !quiz ? 'page' : undefined}
-          >Formation</a
+        <a href={program} aria-current={course ? 'page' : undefined}
+          >{home || course ? 'Programme' : 'Formation'}</a
         >
         {
           home ? (
-            <a class="levels-link" href="#niveaux">
+            <a class="wide" href="#niveaux">
               Niveaux de maturité
             </a>
           ) : (
@@ -65,7 +76,7 @@ const quiz = path.startsWith('quiz-niveau');
               href={base + 'quiz-niveau/'}
               aria-current={quiz ? 'page' : undefined}
             >
-              Quiz
+              Quiz<span class="wide">&nbsp;de placement</span>
             </a>
           )
         }
@@ -78,12 +89,19 @@ const quiz = path.startsWith('quiz-niveau');
       </div>
     </nav>
     <main id="main" tabindex="-1"><slot /></main>
-    <footer>
-      <span>AOT Academy</span><a href={home ? courseUrl : base}
-        >{home ? 'Consulter la formation' : 'Retour à l’accueil'}<Icon
-          name="arrow-right"
-        /></a
-      >
+    <footer class="site-footer">
+      <span>AOT Academy</span>{
+        home ? (
+          <a href={courseUrl}>
+            Consulter la formation <Icon name="arrow-right" />
+          </a>
+        ) : (
+          <a href={program}>
+            <Icon name="arrow-left" />
+            Programme de la formation
+          </a>
+        )
+      }
     </footer>
     <script>
       const root = document.documentElement;
@@ -96,7 +114,6 @@ const quiz = path.startsWith('quiz-niveau');
         );
       }
       sync();
-      toggle.disabled = false;
       toggle.onclick = () => {
         root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
         sync();
@@ -106,12 +123,7 @@ const quiz = path.startsWith('quiz-niveau');
           /* Thème limité à cette page. */
         }
       };
+      toggle.disabled = false;
     </script>
   </body>
 </html>
-<style>
-  [data-theme='light'] #theme-toggle :global(svg:last-child),
-  [data-theme='dark'] #theme-toggle :global(svg:first-child) {
-    display: none;
-  }
-</style>
