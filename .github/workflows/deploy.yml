@@ -44,6 +44,15 @@ jobs:
         env:
           TEST_BUILT: '1'
 
+      - name: Keep visual differences for review
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diffs
+          path: .playwright-results/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Test unpublished workshops on feature branches
         if: github.ref != 'refs/heads/main'
         run: npm run test:e2e -- e2e/workshops.spec.ts e2e/curriculum.spec.ts --timeout=150000

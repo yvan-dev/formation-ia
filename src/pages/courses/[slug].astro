@@ -17,6 +17,7 @@ interface Props {
 }
 
 const { course } = Astro.props;
+const landscape = base + 'images/refuge.webp';
 const modules = visibleModules(course);
 const lessons = modules.flatMap((m) => m.lessons.map((l) => l.slug));
 const featured = lessons.includes('workflow-complet')
@@ -33,7 +34,7 @@ const introductoryCases = [
 
 <BaseLayout title="Développer avec l’IA">
   <div class="course-page">
-    <header class="hero">
+    <header class="hero" style={{ '--landscape': `url("${landscape}")` }}>
       <div class="cover">
         <div>
           <h1>Développer<br />avec l’IA</h1>
@@ -51,7 +52,7 @@ const introductoryCases = [
           </div>
         </div>
         <img
-          src={base + 'images/refuge.webp'}
+          src={landscape}
           width="2106"
           height="747"
           fetchpriority="high"
