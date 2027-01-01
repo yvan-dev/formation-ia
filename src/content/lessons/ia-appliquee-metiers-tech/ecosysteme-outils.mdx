@@ -1,0 +1,87 @@
+---
+title: 'Écosystème des outils IA'
+courseSlug: 'ia-appliquee-metiers-tech'
+courseTitle: 'IA appliquée aux métiers tech'
+lessonSlug: 'ecosysteme-outils'
+---
+
+import LessonPractice from '../../../components/LessonPractice.astro';
+
+Les outils IA combinent modèles, interfaces et capacités d’exécution. Pour les comparer, examinez ce qu’ils permettent dans votre workflow plutôt qu’un classement figé de marques ou de prix.
+
+## Objectifs de la leçon
+
+- Distinguer interfaces, modèles et frameworks.
+- Construire une grille d’évaluation adaptée à l’équipe.
+- Vérifier permissions, données et intégration avant adoption.
+
+## Quatre familles utiles
+
+| Famille                   | Usages possibles                      | Point de contrôle                       |
+| ------------------------- | ------------------------------------- | --------------------------------------- |
+| Assistant conversationnel | Explication, synthèse, exploration    | Sources et contexte transmis            |
+| Assistant dans l’éditeur  | Suggestions et modifications de code  | Diff et configuration des accès         |
+| Agent CLI ou service      | Tâches multi-étapes et commandes      | Permissions, budgets et effets externes |
+| SDK / framework d’agents  | Construction d’un workflow sur mesure | Architecture, tests et observabilité    |
+
+Les catégories se recouvrent. Un outil d’éditeur peut proposer un mode agent ; une application de chat peut utiliser des connecteurs et des outils. Vérifiez les fonctions disponibles pour le compte et la version employés.
+
+Les plugins, connecteurs et serveurs d’outils élargissent les capacités. Ils élargissent aussi les flux de données et les permissions. L’accès à un connecteur n’autorise pas automatiquement une action d’écriture dans le service connecté.
+
+## Une grille de sélection
+
+Commencez par deux ou trois tâches réelles, rendues fictives si elles contiennent des données sensibles. Évaluez la qualité finale, le temps total, la facilité de revue, la compatibilité avec les conventions et la maîtrise des accès.
+
+Ajoutez les contraintes de l’équipe : environnement local ou cloud, langage, réseau, budget, politique de données, accessibilité et intégration CI. Vérifiez les coûts actuels auprès du fournisseur ; des tarifs présentés sans date ni périmètre peuvent rapidement devenir faux.
+
+```markdown
+# Fiche d’essai
+
+Outil, version et modèle : ...
+Tâche et critère de réussite : ...
+Accès aux fichiers, au réseau et aux services : ...
+Données transmises et politique applicable : ...
+Résultat, corrections, temps total et coût observé : ...
+Limites : ...
+```
+
+## Cas concret : choisir un outil de code
+
+Une équipe veut traiter des tickets de documentation et de petits correctifs. Essayez un changement connu avec un résultat de référence. Observez si l’outil lit les bons fichiers, conserve les conventions, teste son travail et reste dans le périmètre.
+
+Un outil qui génère rapidement davantage de code peut demander plus de revue. Un outil plus lent peut produire un changement plus simple. Mesurez le temps jusqu’à une PR acceptable, pas seulement jusqu’à la première réponse.
+
+## Examiner le traitement des données
+
+Distinguez absence d’usage pour l’entraînement, rétention, journaux, accès du support, localisation, sous-traitants et suppression. Ces garanties dépendent du produit, du contrat et de la configuration ; « version payante » ne signifie pas automatiquement « zéro rétention ».
+
+Un modèle local peut encore être entouré d’un éditeur, d’une extension ou d’un service qui transmet de la télémétrie. Cartographiez les flux réels et vérifiez la configuration. Ne basez pas une décision de confidentialité sur le seul nom du modèle.
+
+## Déployer progressivement
+
+Commencez sur un périmètre limité avec des cas de référence. Documentez les autorisations et une procédure de retrait. Après une mise à jour du modèle ou du produit, rejouez les cas importants avant d’étendre l’usage.
+
+La formation et la revue restent nécessaires. Un outil présenté comme autonome n’enlève pas le besoin de critères de qualité ni de responsabilités claires.
+
+<LessonPractice
+  task="Évaluez deux outils disponibles pour une modification de documentation et un correctif de formulaire sur données fictives."
+  deliverable="Une grille de sélection avec une recommandation conditionnelle."
+  criteria={[
+    'Le temps de correction et de revue est inclus.',
+    'Les permissions et les flux de données sont décrits.',
+    'Les limites de l’essai sont explicites.',
+  ]}
+  solution="Retenez par exemple un outil pour la documentation s’il produit des changements justes et faciles à relire, tout en réservant le correctif d’interface à un workflow mieux testé. Deux tâches ne suffisent pas à classer tous les outils ; la recommandation doit préciser le périmètre évalué et les contraintes qui la justifient."
+/>
+
+## À retenir
+
+Le meilleur choix est celui qui respecte vos contraintes et produit des résultats vérifiables. Comparez des workflows complets plutôt que des promesses de produit.
+
+## Sources et mise à jour
+
+Révision : **4 octobre 2026**. Vérifiez les fonctions et contrats de la version utilisée.
+
+- [Claude Code : présentation et installation](https://github.com/anthropics/claude-code).
+- [OpenAI Agents SDK](https://github.com/openai/openai-agents-python).
+- [Microsoft Agent Framework](https://github.com/microsoft/agent-framework).

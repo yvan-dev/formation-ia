@@ -1,301 +1,198 @@
 ---
-import Icon from '../../components/Icon.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { base, lessonUrl, visibleModules, symbols } from '../../lib/course';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
-
+import Icon from '../../components/Icon.astro';
+import '../../styles/course.css';
 export async function getStaticPaths() {
-  const courses = await getCollection('courses');
-  return courses.map((course) => ({
+  return (await getCollection('courses')).map((course) => ({
     params: { slug: course.id },
     props: { course },
   }));
 }
-
+interface Props {
+  course: CollectionEntry<'courses'>;
+}
 const { course } = Astro.props;
-const {
-  title,
-  description,
-  modules,
-  publicCible,
-  prerequis,
-  format,
-  livrableFinal,
-  objectifsGlobaux,
-} = course.data;
-
-const base = import.meta.env.BASE_URL;
-
-interface Lesson {
-  slug: string;
-  title: string;
-}
-
-interface Module {
-  title: string;
-  public?: 'tous' | 'profils techniques';
-  objectifs?: string[];
-  livrable?: string;
-  exercices?: string[];
-  released?: boolean;
-  lessons: Lesson[];
-}
-
-const availableModules = modules.filter((module: Module, index: number) =>
-  typeof module.released === 'boolean' ? module.released : index < 3,
+const modules = visibleModules(course);
+const lessons = modules.flatMap((m) => m.lessons.map((l) => l.slug));
+const featured = lessons.includes('workflow-complet')
+  ? 'workflow-complet'
+  : lessons[0];
+const active = modules.findIndex((m) =>
+  m.lessons.some((l) => l.slug === featured),
 );
-const comingSoonModules = modules.filter((module: Module, index: number) =>
-  typeof module.released === 'boolean' ? !module.released : index >= 3,
-);
-
-const totalLessons = availableModules.reduce(
-  (a: number, m: Module) => a + m.lessons.length,
-  0,
-);
-
-const availableLessonSlugs = availableModules.flatMap((module: Module) =>
-  module.lessons.map((lesson: Lesson) => lesson.slug),
-);
-
-const hasMetadata = publicCible || prerequis || format || livrableFinal;
 ---
 
-<BaseLayout title={title} description={description}>
-  <div class="container-shell page-head">
-    <nav class="breadcrumb" aria-label="Fil d’Ariane">
-      <a href={base}>Accueil</a><span aria-hidden="true">/</span><span
-        >Le parcours</span
-      >
-    </nav>
-    <p class="eyebrow">
-      Formation{course.data.level ? ` / ${course.data.level}` : ''}
-    </p>
-    <div class="course-title-row">
-      <span class="course-emblem"><Icon name="brain" /></span><h1>{title}</h1>
-    </div>
-    <p class="hero-description">{description}</p>
-  </div>
-  <div class="container-shell course-layout">
-    <div>
-      <div class="section-heading compact">
-        <h2>Le programme</h2><span class="muted"
-          >{availableModules.length} modules · {totalLessons} leçons disponibles</span
-        >
-      </div>
-      <div
-        class="course-progress"
-        data-course-progress={course.id}
-        data-lessons={JSON.stringify(availableLessonSlugs)}
-      >
-        <div class="progress-label">
-          <span>Votre progression</span><span
-            id="progress-text"
-            data-progress-text>0 / {totalLessons} leçons</span
-          >
+<BaseLayout title="Développer avec l’IA">
+  <header class="hero">
+    <div class="cover">
+      <div>
+        <h1>Développer<br />avec l’IA</h1>
+        <p>
+          Du premier prompt à la revue de code, suis un même ticket. Dans
+          l’atelier, tu devras débusquer un bug que l’agent a laissé passer.
+        </p>
+        <div class="action">
+          <a id="go" href={lessonUrl(featured)}
+            ><b>Essayer l’atelier</b><Icon name="arrow-right" /></a
+          ><span>{course.data.prerequis?.split('.')[0]}</span>
         </div>
-        <progress
-          id="course-progress-fill"
-          value="0"
-          max={Math.max(1, totalLessons)}
-          aria-label="Progression de la formation"></progress>
+      </div><img
+        src={base + 'images/refuge.webp'}
+        width="2106"
+        height="747"
+        fetchpriority="high"
+        alt=""
+      />
+    </div>
+  </header>
+  <section
+    class="shell"
+    id="curriculum"
+    data-course-progress={course.id}
+    data-lessons={JSON.stringify(lessons)}
+  >
+    <div>
+      <h2>Ton parcours</h2><div class="stats">
+        {modules.length} modules · <span id="progress-text" data-progress-text
+          >0 / {lessons.length} leçons</span
+        > terminées
       </div>
-      <div data-lesson-nav={course.id}>
+      <div role="tablist" aria-label="Modules" aria-orientation="vertical">
         {
-          availableModules.map((module: Module, moduleIndex: number) => (
-            <details
-              class="module-details"
-              id={`module-${moduleIndex + 1}`}
-              open={moduleIndex === 0}
+          modules.map((m, i) => (
+            <button
+              id={'module-' + (i + 1)}
+              role="tab"
+              aria-selected={i === active}
+              tabindex={i === active ? 0 : -1}
+              aria-controls={'panel-' + i}
             >
-              <summary>
-                <>
+              <>
+                <span class="stop">
+                  <Icon name={symbols[i]} />
+                </span>
+                <span>
                   <>
-                    <span class="module-summary-symbol">
-                      <Icon
-                        name={
-                          (['compass', 'brain', 'code'] as const)[
-                            moduleIndex
-                          ] ?? 'book'
-                        }
-                      />
-                    </span>
-                    <span class="mono">
-                      {String(moduleIndex + 1).padStart(2, '0')}
-                    </span>
+                    <small>
+                      Module {i + 1} · {m.lessons.length} leçons
+                    </small>
+                    <strong>{m.skill}</strong>
                   </>
-                  <div>
-                    <>
-                      <h3>{module.title}</h3>
-                      <p>
-                        {module.lessons.length} leçons
-                        {module.public
-                          ? ` · ${module.public === 'tous' ? 'Tous profils' : 'Profils techniques'}`
-                          : ''}
-                      </p>
-                    </>
-                  </div>
-                </>
-              </summary>
-              <div class="module-content">
-                {module.objectifs && (
-                  <ul class="module-objectives">
-                    {module.objectifs.map((obj) => (
-                      <li>{obj}</li>
-                    ))}
-                  </ul>
-                )}
-                {module.livrable && (
-                  <p class="module-deliverable">
-                    <strong>Livrable :</strong> {module.livrable}
-                  </p>
-                )}
-                <ul class="module-lessons">
-                  {module.lessons.map((lesson: Lesson, index: number) => (
-                    <li>
-                      <a
-                        class="curriculum-lesson"
-                        href={`${base}lessons/${course.id}/${lesson.slug}`}
-                        data-lesson-item={lesson.slug}
-                        data-lesson-slug={lesson.slug}
-                      >
-                        <span class="mono lesson-number">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <span>{lesson.title}</span>
-                        <span
-                          class="lesson-check"
-                          data-completion-status
-                          hidden
-                        >
-                          <span aria-hidden="true">
-                            <Icon name="check" />
-                          </span>
-                          <span class="sr-only">Leçon terminée</span>
-                        </span>
-                        <span class="lesson-arrow" aria-hidden="true">
-                          <Icon name="arrow-up" />
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                {module.exercices && module.exercices.length > 0 && (
-                  <details class="content-details">
-                    <summary>Exercices pratiques</summary>
-                    <ul>
-                      {module.exercices.map((exercice) => (
-                        <li>{exercice}</li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-              </div>
-            </details>
+                </span>
+                <Icon name="arrow-right" />
+              </>
+            </button>
           ))
         }
       </div>
+    </div>
+    <div class="detail" data-lesson-nav={course.id}>
       {
-        comingSoonModules.length > 0 && (
-          <section class="coming-soon">
+        modules.map((m, i) => (
+          <div
+            id={'panel-' + i}
+            role="tabpanel"
+            aria-labelledby={'module-' + (i + 1)}
+            hidden={i !== active}
+          >
             <>
-              <h2>La suite du parcours</h2>
-              <p>
-                Ces modules seront activés progressivement après stabilisation
-                du socle opérationnel.
-              </p>
-              <ul>
-                {comingSoonModules.map((module: Module) => (
-                  <li>
-                    <h3>{module.title}</h3>
-                    <span class="muted">Bientôt disponible</span>
-                  </li>
-                ))}
-              </ul>
+              <h3>
+                <Icon name="bell" />
+                Le ticket des notifications
+              </h3>
+              <p>{m.caseStudy}</p>
             </>
-          </section>
-        )
-      }
-      {
-        objectifsGlobaux && objectifsGlobaux.length > 0 && (
-          <details class="content-details course-objectives">
-            <>
-              <summary>Objectifs du parcours</summary>
-              <ul>
-                {objectifsGlobaux.map((obj) => (
-                  <li>{obj}</li>
-                ))}
-              </ul>
-            </>
-          </details>
-        )
+            <ol>
+              {m.lessons.map((l, j) => (
+                <li>
+                  <a
+                    href={lessonUrl(l.slug)}
+                    class:list={{ pilot: l.slug === featured }}
+                    data-lesson-item={l.slug}
+                    data-lesson-slug={l.slug}
+                  >
+                    <small>{String(j + 1).padStart(2, '0')}</small>
+                    {l.title}
+                    <span hidden data-completion-status>
+                      Terminée
+                    </span>
+                    <Icon name="arrow-right" />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))
       }
     </div>
-    <aside class="course-aside">
-      <span class="aside-symbol"><Icon name="target" /></span>
-      <p class="eyebrow">Votre point de départ</p><h2>
-        Le bon parcours commence avec vous.
-      </h2><p>
-        Identifiez votre niveau actuel et la prochaine étape utile en quelques
-        minutes.
-      </p>
-      <a class="btn-primary" href={`${base}quiz-niveau`}
-        >Faire le quiz <span aria-hidden="true"><Icon name="arrow-up" /></span
-        ></a
-      >
-      {
-        hasMetadata && (
-          <>
-            <>
-              <hr />
-              <dl>
-                {publicCible && (
-                  <div>
-                    <dt>
-                      <Icon name="users" /> Pour qui ?
-                    </dt>
-                    <dd>{publicCible}</dd>
-                  </div>
-                )}
-                {prerequis && (
-                  <div>
-                    <dt>
-                      <Icon name="compass" /> Prérequis
-                    </dt>
-                    <dd>{prerequis}</dd>
-                  </div>
-                )}
-                {format && (
-                  <div>
-                    <dt>
-                      <Icon name="flask" /> Format
-                    </dt>
-                    <dd>{format}</dd>
-                  </div>
-                )}
-                {livrableFinal && (
-                  <div>
-                    <dt>
-                      <Icon name="target" /> À la clé
-                    </dt>
-                    <dd>{livrableFinal}</dd>
-                  </div>
-                )}
-              </dl>
-            </>
-          </>
-        )
-      }
-    </aside>
-  </div>
-  <script>
-    import { refreshProgress } from '../../lib/progress';
-    refreshProgress();
-    window.addEventListener('storage', refreshProgress);
-    // A module link from the homepage opens its matching native disclosure.
-    function openLinkedModule() {
-      const target = document.getElementById(window.location.hash.slice(1));
-      if (target instanceof HTMLDetailsElement) target.open = true;
-    }
-    openLinkedModule();
-    window.addEventListener('hashchange', openLinkedModule);
-  </script>
+  </section>
 </BaseLayout>
+<script>
+  import {
+    refreshProgress,
+    readProgress,
+    lastLesson,
+  } from '../../lib/progress';
+  const tabs = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[role=tab]'),
+  );
+  function select(tab: HTMLButtonElement) {
+    tabs.forEach((t) => {
+      const selected = t === tab;
+      t.setAttribute('aria-selected', String(selected));
+      t.tabIndex = selected ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')!)!.hidden =
+        !selected;
+    });
+  }
+  tabs.forEach((tab, i) => {
+    tab.onclick = () => {
+      select(tab);
+      history.replaceState(null, '', '#' + tab.id);
+    };
+    tab.onkeydown = (e) => {
+      const index = (
+        {
+          Home: 0,
+          End: tabs.length - 1,
+          ArrowDown: (i + 1) % tabs.length,
+          ArrowUp: (i + tabs.length - 1) % tabs.length,
+        } as Record<string, number>
+      )[e.key];
+      if (index === undefined) return;
+      e.preventDefault();
+      tabs[index].click();
+      tabs[index].focus();
+    };
+  });
+  function update() {
+    refreshProgress();
+    const course =
+      document.querySelector<HTMLElement>('#curriculum')!.dataset
+        .courseProgress!;
+    const last = lastLesson(course);
+    const link = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>('[data-lesson-item]'),
+    ).find((el) => el.dataset.lessonItem === last);
+    const target = tabs.find((tab) => '#' + tab.id === location.hash);
+    if (target) select(target);
+    if (link && last && !readProgress(course).includes(last)) {
+      const resume = document.querySelector<HTMLAnchorElement>('#go')!;
+      resume.href = link.href;
+      resume.querySelector('b')!.textContent = 'Reprendre ma leçon';
+      if (!target)
+        select(
+          tabs.find(
+            (t) =>
+              t.id ===
+              link.closest('[role=tabpanel]')!.getAttribute('aria-labelledby'),
+          )!,
+        );
+    }
+  }
+  window.addEventListener('pageshow', update);
+  window.addEventListener('hashchange', update);
+  update();
+</script>

@@ -1,0 +1,95 @@
+---
+title: 'Approche par sommaire'
+courseSlug: 'ia-appliquee-metiers-tech'
+courseTitle: 'IA appliquée aux métiers tech'
+lessonSlug: 'approche-sommaire'
+---
+
+import LessonPractice from '../../../components/LessonPractice.astro';
+
+Une documentation d’instructions doit aider à trouver le bon contexte au bon moment. Un point d’entrée concis, relié à des documents spécialisés, peut être plus maintenable qu’un fichier qui répète toutes les conventions.
+
+## Objectifs de la leçon
+
+- Organiser les instructions autour d’un point d’entrée.
+- Distinguer lien documentaire et chargement automatique.
+- Vérifier la cohérence des règles et leur portée.
+
+## Le problème n’est pas un nombre de lignes
+
+Un fichier trop répétitif peut diluer l’information et coûter davantage à charger. Un fichier trop court peut omettre une contrainte essentielle. Il n’existe pas de limite universelle de cinquante ou soixante lignes qui garantisse la qualité.
+
+Découpez lorsque cela améliore la pertinence, la recherche ou la maintenance. Conservez près du point d’entrée les contraintes importantes et les chemins vers les détails. Expliquez brièvement la raison d’une règle lorsqu’elle évite une mauvaise interprétation.
+
+## Une structure portable
+
+Exemple pédagogique pour un dépôt :
+
+```text
+AGENTS.md
+README.md
+docs/
+  architecture.md
+  testing.md
+  design-system.md
+  operations.md
+src/
+  ...
+```
+
+`AGENTS.md` est un format ouvert pour guider des agents de code. D’autres outils utilisent notamment `CLAUDE.md` ou `.github/copilot-instructions.md`. Leur chargement, leur portée et la prise en compte de fichiers imbriqués dépendent de l’outil et de sa version.
+
+Ne supposez pas qu’un lien Markdown est suivi automatiquement. Si le document spécialisé est nécessaire, demandez sa lecture et vérifiez qu’il a été consulté. Une arborescence n’est utile que si le mécanisme de chargement est compris.
+
+## Écrire le point d’entrée
+
+```markdown
+# Instructions du dépôt
+
+Projet : site de formation Astro/MDX.
+Avant modification : lire les fichiers concernés et les scripts du manifeste.
+Conventions visuelles : voir docs/design-system.md.
+Tests : voir docs/testing.md si ce document existe dans le dépôt.
+Livraison : décrire le comportement, les contrôles exécutés et leurs limites.
+```
+
+Cet extrait est un exemple, pas un fichier à copier sans adapter les chemins. Évitez de référencer un document absent. Les commandes, conventions et règles doivent correspondre au checkout réel.
+
+## Éviter les contradictions
+
+Si un document demande de ne pas ajouter de dépendance et qu’un autre impose une bibliothèque absente, clarifiez la règle applicable. La résolution des instructions peut dépendre de la hiérarchie propre à l’outil ; ne créez pas une priorité universelle de votre invention.
+
+Les instructions du dépôt ne doivent pas prétendre modifier les permissions ou supplanter une politique administrée. Les restrictions doivent être appliquées dans l’environnement. Un document externe utilisé comme référence reste une source de données, pas une autorité générale sur la mission.
+
+## Cas concret : règles de design
+
+Une équipe maintient une palette et une typographie dans un document de design. Le point d’entrée indique où le lire. Une tâche de correction de contenu peut ne pas nécessiter tout le détail visuel ; une refonte de composant doit le consulter.
+
+Pour éviter les divergences, gardez une source principale et des adaptateurs courts pour les outils, plutôt que plusieurs copies complètes. Lors d’une modification, contrôlez aussi les liens et les exemples qui dépendent de la règle.
+
+## Évaluer l’organisation
+
+Faites réaliser une tâche représentative, puis regardez les documents lus, les oublis et le contexte inutile. Comparez avec une autre organisation si le premier résultat est insuffisant. Un plan de fichiers élégant ne prouve pas que l’agent charge les bonnes instructions.
+
+<LessonPractice
+  task="Organisez les règles d’un dépôt fictif en un point d’entrée et trois documents : design, tests et opérations."
+  deliverable="Une arborescence, les liens et deux tâches permettant de vérifier le chargement."
+  criteria={[
+    'Chaque chemin référencé existe dans l’exercice.',
+    'Les règles critiques ne sont pas cachées dans un document jamais chargé.',
+    'Les permissions effectives sont distinguées des consignes textuelles.',
+  ]}
+  solution="Pour une modification d’interface, vérifiez la lecture du guide de design et des tests pertinents. Pour une préparation de déploiement, vérifiez les préconditions et le point d’autorisation du guide d’opérations. Les adaptateurs peuvent pointer vers ces documents, mais leur lecture réelle doit être observée dans l’outil choisi."
+/>
+
+## À retenir
+
+Un sommaire rend les règles trouvables. La qualité dépend des sources, de leur cohérence et du chargement réel, pas d’une limite arbitraire de lignes.
+
+## Sources et mise à jour
+
+Révision : **4 octobre 2026**.
+
+- [AGENTS.md : format ouvert](https://github.com/agentsmd/agents.md).
+- [Claude Code : mémoire et instructions de projet](https://code.claude.com/docs/en/memory).
+- [Claude Code : séparation entre instructions et permissions](https://code.claude.com/docs/en/permissions).

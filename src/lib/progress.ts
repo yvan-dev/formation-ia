@@ -1,4 +1,11 @@
-/** Progress is shared by the curriculum, both lesson menus and the completion action. */
+export function lastLesson(course: string) {
+  try {
+    return localStorage.getItem('last_' + course);
+  } catch {
+    return null;
+  }
+}
+
 export function readProgress(course: string): string[] {
   try {
     const stored: unknown = JSON.parse(

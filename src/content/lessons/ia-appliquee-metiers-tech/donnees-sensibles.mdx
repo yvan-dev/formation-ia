@@ -1,0 +1,85 @@
+---
+title: "Données sensibles: ce qu'il faut exclure des prompts"
+courseSlug: 'ia-appliquee-metiers-tech'
+courseTitle: 'IA appliquée aux métiers tech'
+lessonSlug: 'donnees-sensibles'
+---
+
+import LessonPractice from '../../../components/LessonPractice.astro';
+
+Une demande IA est un flux de données. Avant de transmettre un extrait, identifiez les informations qu’il contient, la destination et les garanties réellement applicables au service utilisé.
+
+## Objectifs de la leçon
+
+- Reconnaître données personnelles, secrets et informations confidentielles.
+- Préparer un exemple minimal sans données réelles inutiles.
+- Distinguer masquage, pseudonymisation et anonymisation.
+
+## Classer avant de transmettre
+
+| Catégorie                | Exemples                                                         | Traitement attendu                                       |
+| ------------------------ | ---------------------------------------------------------------- | -------------------------------------------------------- |
+| Secrets                  | Clés API, mots de passe, jetons utilisables, clés privées        | Ne pas les transmettre au modèle ; gérer leur exposition |
+| Données personnelles     | Nom, email, identifiant ou combinaison identifiable              | Minimisation, base légale et outil autorisé              |
+| Catégories particulières | Santé, opinions politiques, données biométriques pour identifier | Protection et conditions spécifiques                     |
+| Confidentialité métier   | Contrats, algorithmes, prix non publiés                          | Politique interne et engagements contractuels            |
+
+Toutes les données personnelles ne sont pas des « données sensibles » au sens des catégories particulières de l’article 9 du RGPD. Les deux notions doivent être distinguées, même si toutes nécessitent une gestion appropriée.
+
+Un certificat public n’est pas un secret comme une clé privée. Un jeton expiré peut encore révéler des données. La classification dépend du contenu et de son usage, pas seulement de l’extension du fichier.
+
+## Éviter les règles trop simplistes
+
+Tout prompt cloud n’est pas automatiquement public, et tout usage professionnel n’est pas automatiquement conforme. Les garanties dépendent du produit, du contrat, de la configuration et du traitement. Distinguez entraînement, rétention, journaux, localisation et sous-traitants.
+
+L’absence d’utilisation pour l’entraînement ne signifie pas absence de stockage. Un service dit « local » peut transmettre des données via une extension, un outil de recherche ou de la télémétrie. Un hébergement local ne supprime pas les risques de logs, de sauvegardes ou d’accès internes.
+
+## Préparer un exemple minimal
+
+Pour diagnostiquer une requête, le modèle a souvent besoin du schéma, du résultat attendu et de quelques lignes fictives, pas d’un export client.
+
+```sql
+-- Exemple entièrement fictif, sans données de production
+SELECT id, status
+FROM accounts
+WHERE email = 'person@example.com';
+```
+
+Conservez les propriétés utiles : valeur nulle, taille, doublon ou format. Remplacez les informations réelles par des données synthétiques cohérentes, puis vérifiez le fichier complet, y compris commentaires, métadonnées et traces d’erreur.
+
+Une expression régulière qui masque les emails ne détecte pas tous les secrets ni les identifiants indirects. Une combinaison d’âge, de lieu et d’événement rare peut encore identifier une personne.
+
+## Pseudonymisation n’est pas anonymisation
+
+Remplacer un nom par un identifiant, ou conserver une table de correspondance, est généralement une pseudonymisation : les données peuvent encore être reliées à une personne. Un hash d’email peut aussi être retrouvé par comparaison et ne garantit pas l’anonymat.
+
+L’anonymisation exige une évaluation du risque de réidentification dans le contexte. Pour un exercice technique, des données synthétiques indépendantes des personnes réelles sont souvent plus simples à maîtriser.
+
+## Cas concret : un log d’authentification
+
+Avant de demander une explication, retirez les jetons, cookies de session, adresses réelles et identifiants inutiles. Gardez le code d’erreur, l’ordre des événements et les durées nécessaires au diagnostic.
+
+Si un secret a déjà été exposé, le supprimer du prompt ne suffit pas. Suivez la procédure d’incident : révocation ou rotation, examen des accès et gestion des copies/logs. Ne supposez pas que le fournisseur a supprimé toutes les traces sans confirmation applicable.
+
+<LessonPractice
+  task="Préparez un log fictif d’échec de connexion avec horodatage, code d’erreur et identifiant de corrélation, sans jeton utilisable."
+  deliverable="Un extrait partageable et une courte justification des informations conservées."
+  criteria={[
+    'Les valeurs sont synthétiques et aucun secret réel n’est présent.',
+    'La séquence permet de reproduire le problème.',
+    'Les données inutiles au diagnostic sont exclues.',
+  ]}
+  solution="Conservez par exemple request_id fictif, durée, résultat 401 et étape du contrôle. Remplacez l’utilisateur par un compte de test synthétique. Ne copiez pas un cookie puis ne le masquez que partiellement. La minimisation doit permettre le diagnostic tout en évitant de transmettre des informations sans utilité pour la tâche."
+/>
+
+## À retenir
+
+La bonne question est : quelles données sont nécessaires, vers quel service autorisé vont-elles et avec quelles garanties vérifiées ?
+
+## Sources et mise à jour
+
+Révision : **4 octobre 2026**. Vérifiez les contrats en vigueur lors de l’usage.
+
+- [RGPD : articles 4, 5, 9, 28 et 32](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:02016R0679-20160504).
+- [Claude Code : traitement des données](https://code.claude.com/docs/en/data-usage).
+- [OWASP : traces excluant les données sensibles](https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.md).

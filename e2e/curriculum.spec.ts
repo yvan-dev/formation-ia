@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 
 const lessonDirectory = new URL(
-  '../src/pages/lessons/ia-appliquee-metiers-tech/',
+  '../src/content/lessons/ia-appliquee-metiers-tech/',
   import.meta.url,
 );
 const course = JSON.parse(
@@ -13,7 +13,9 @@ const course = JSON.parse(
     ),
     'utf8',
   ),
-) as { modules: { lessons: { slug: string; title: string }[] }[] };
+) as {
+  modules: { released?: boolean; lessons: { slug: string; title: string }[] }[];
+};
 const lessons = course.modules.flatMap((module) => module.lessons);
 
 // Compare the actual pages with the collection so an orphaned lesson cannot
@@ -30,13 +32,17 @@ test('every lesson page is listed exactly once in the curriculum', () => {
 test('all lessons render their objectives and usable practice corrections', async ({
   page,
 }) => {
-  for (const [index, lesson] of lessons.entries()) {
+  const visible = course.modules
+    .filter((m, i) => process.env.TEST_DEV === '1' || (m.released ?? i < 3))
+    .flatMap((m) => m.lessons);
+  for (const [index, lesson] of visible.entries()) {
     const response = await page.goto(
       `/formation-ia/lessons/ia-appliquee-metiers-tech/${lesson.slug}`,
     );
     expect(response?.status()).toBe(200);
-    await expect(page.locator('h1')).toHaveText(lesson.title);
-    const article = page.getByRole('article');
+    await expect(page.locator('.sidehead h2')).toHaveText(lesson.title);
+    await page.locator('.reading>summary').click();
+    const article = page.locator('.prose');
     await expect(
       article.getByRole('heading', {
         name: 'Objectifs de la leçon',
@@ -77,7 +83,8 @@ test('lesson four uses développeur augmenté and its correction is usable on mo
   await page.goto(
     '/formation-ia/lessons/ia-appliquee-metiers-tech/bon-ingenieur-ia',
   );
-  const article = page.getByRole('article');
+  await page.locator('.reading>summary').click();
+  const article = page.locator('.prose');
   await expect(
     article.getByRole('heading', { name: /vibe coder.*développeur augmenté/ }),
   ).toBeVisible();

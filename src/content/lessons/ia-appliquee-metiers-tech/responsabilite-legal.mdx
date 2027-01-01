@@ -1,0 +1,79 @@
+---
+title: 'Responsabilité, données et cadre légal'
+courseSlug: 'ia-appliquee-metiers-tech'
+courseTitle: 'IA appliquée aux métiers tech'
+lessonSlug: 'responsabilite-legal'
+---
+
+import LessonPractice from '../../../components/LessonPractice.astro';
+
+L’usage de l’IA ne dispense pas d’examiner les données, les droits et les responsabilités du produit livré. Cette leçon présente des repères pour une équipe travaillant dans le contexte de l’Union européenne ; une décision juridique dépend du cas, du contrat et du texte applicable.
+
+## Objectifs de la leçon
+
+- Distinguer responsabilités opérationnelles et qualification juridique.
+- Identifier les vérifications RGPD, contractuelles et de propriété intellectuelle.
+- Consulter le calendrier actuel de l’AI Act plutôt qu’une ancienne synthèse.
+
+## La responsabilité ne se réduit pas au développeur
+
+Une organisation conserve des obligations sur les systèmes qu’elle conçoit ou utilise. La répartition juridique entre fournisseur, déployeur, employeur, prestataire et autres acteurs dépend des faits et du droit applicable. Il serait excessif d’affirmer que le développeur est « toujours seul responsable ».
+
+Opérationnellement, clarifiez qui choisit les outils, autorise les données, valide le code, publie et traite les incidents. Le DPO et le RSSI peuvent conseiller sur leurs domaines ; ils ne remplacent pas automatiquement le responsable du traitement ou les décisions de l’organisation.
+
+## Données personnelles : vérifier le traitement
+
+Le RGPD s’applique selon son champ et les traitements concernés. Examinez finalité, base légale, minimisation, durée de conservation, sécurité, droits des personnes et information. Si un prestataire agit comme sous-traitant, vérifiez les garanties et le contrat prévu à l’article 28.
+
+Les transferts hors de l’Espace économique européen demandent une analyse des mécanismes applicables ; le nom d’un cloud ou la localisation commerciale du fournisseur ne suffit pas. Pour un traitement susceptible d’engendrer un risque élevé, examinez la nécessité d’une analyse d’impact avec les personnes compétentes.
+
+Remplacer des noms par des identifiants n’exclut pas automatiquement le RGPD. La pseudonymisation reste distincte de l’anonymisation.
+
+## Propriété intellectuelle et licences
+
+Distinguez les droits prévus dans le contrat du fournisseur, la protection juridique de l’output et les droits de tiers sur des contenus reproduits. Une attribution contractuelle ne garantit pas qu’une sortie est originale, protégeable ou libre de toute restriction.
+
+La protection par le droit d’auteur dépend notamment de l’originalité et de la contribution humaine selon la juridiction. Une modification manuelle n’établit pas automatiquement un droit exclusif. Pour le code ou les images, vérifiez la provenance, les ressemblances significatives et les licences applicables.
+
+Les filtres de duplication peuvent aider, sans certifier la conformité. Ne généralisez pas une règle comme « toute inspiration d’un code GPL impose la GPL » : les conditions dépendent du contenu repris, de l’œuvre dérivée, de la licence et du mode de distribution.
+
+## AI Act : lire la version actuelle
+
+**Vérification le 5 octobre 2026 : texte consolidé au 27 juillet 2026 sur EUR-Lex.** Le règlement (UE) 2024/1689 distingue notamment pratiques interdites, systèmes à haut risque, obligations de transparence et modèles d’IA à usage général. La qualification dépend de l’usage et des dispositions, pas seulement de l’étiquette « assistant de code ».
+
+L’article 4 prévoit des mesures pour favoriser la maîtrise de l’IA adaptées au personnel et au contexte, sans imposer de garantir un niveau individuel déterminé. L’article 50 traite de transparence pour certains systèmes et contenus, avec des conditions et exceptions. Un assistant de code ne doit donc pas être présenté comme exempt de toute obligation par principe.
+
+Le calendrier a évolué : l’article 113 du texte consolidé conserve l’application générale au **2 août 2026**, mais prévoit notamment des échéances spécifiques pour les systèmes à haut risque : **2 décembre 2027** pour ceux relevant de l’article 6(2) et de l’annexe III, et **2 août 2028** pour ceux relevant de l’article 6(1) et de l’annexe I. D’autres exceptions et dispositions transitoires existent : vérifiez les articles 111 à 113 et le texte applicable à votre situation.
+
+N’utilisez pas un ancien tableau « quatre niveaux de risque » comme diagnostic juridique complet. Documentez la destination, le rôle de l’organisation et les personnes affectées, puis faites valider la qualification nécessaire.
+
+## Cas concret : assistant de recrutement
+
+Un outil qui trie ou évalue des candidatures ne se traite pas comme un simple rédacteur de brouillon. Examinez données personnelles, décisions, supervision, critères, droits des personnes et classification réglementaire. Une revue humaine de façade ne suffit pas à démontrer une décision réellement maîtrisée.
+
+## Documenter sans promettre une immunité
+
+Conservez outils et versions, usages, catégories de données, contrats, validations et incidents. Ces traces soutiennent la gouvernance ; elles ne constituent pas un bouclier juridique automatique.
+
+<LessonPractice
+  task="Préparez la fiche de gouvernance d’un assistant interne qui résume des procédures, sans données de recrutement ni décision sur des personnes."
+  deliverable="Usages, données, rôles, contrôles et questions à faire valider."
+  criteria={[
+    'La finalité et les catégories de données sont explicites.',
+    'Le rôle du fournisseur et le contrat sont examinés.',
+    'La qualification AI Act reste fondée sur le cas, avec référence au texte actuel.',
+  ]}
+  solution="Décrivez les procédures autorisées, les droits d’accès, le traitement des erreurs et la durée des traces. Vérifiez le contrat et les flux avant de conclure sur le RGPD. Examinez maîtrise de l’IA et transparence selon l’usage ; ne concluez pas ‘aucune obligation’ au seul motif qu’il s’agit d’un assistant documentaire."
+/>
+
+## À retenir
+
+Clarifiez les rôles, vérifiez les données et les droits, puis consultez les textes actuels. Une sortie IA et une revue technique ne remplacent pas cette analyse.
+
+## Sources et mise à jour
+
+Révision : **5 octobre 2026**. Périmètre : Union européenne ; vérifiez les textes et contrats au moment de la décision.
+
+- [AI Act : texte consolidé au 27 juillet 2026, articles 4, 50, 111 à 113](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:02024R1689-20260727).
+- [RGPD : articles 4, 5, 6, 9, 28, 32, 35 et chapitre V](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:02016R0679-20160504).
+- [Claude Code : conditions de traitement selon le mode d’accès](https://code.claude.com/docs/en/data-usage).

@@ -1,0 +1,609 @@
+{
+  "panorama-ia": [
+    {
+      "label": "Choisir le terrain",
+      "title": "Confier un premier essai à l’IA",
+      "text": "Ton équipe prépare la recette du panneau de notifications. Un modèle produit du texte ; l’application qui l’entoure peut aussi lire des fichiers ou enchaîner des actions. Pour ce premier essai, tu veux seulement obtenir des scénarios à relire.",
+      "sample": "Fiche fictive : chacun voit ses propres notifications. Les non-lues passent en tête. Sans notification, le panneau affiche « Rien à signaler ».",
+      "ask": "Quel dispositif choisis-tu pour comparer deux solutions autorisées ?",
+      "choices": [
+        "Deux agents sur une copie du projet, chargés de créer les fichiers de test.",
+        "Deux assistants sans outils, même fiche et même consigne de recette.",
+        "Un assistant avec la fiche et un agent avec les tests existants en complément."
+      ],
+      "hints": [
+        "Tu mesurerais aussi la qualité du code et l’intégration au projet. La recette demandée tient sur une fiche.",
+        "La fiche suffit pour rédiger les scénarios. À entrées égales, tu peux comparer les réponses sans ouvrir le dépôt.",
+        "Les tests donnent à l’agent des indices absents de l’autre essai. Tu ne saurais pas à quoi attribuer les écarts."
+      ],
+      "key": 1,
+      "note": "Fixe le livrable, les entrées communes et les droits nécessaires avant de sélectionner les outils."
+    },
+    {
+      "label": "Préparer la grille",
+      "title": "Rendre les trois règles observables",
+      "text": "Tu prépares ta référence avant de lire les réponses. Un scénario utile part d’un état précis et indique un résultat qui permet de repérer une erreur. La règle de visibilité est obligatoire pour retenir une solution.",
+      "sample": "Jeu fictif : Lou a L1 (lue) et L2 (non lue). Sam a S1 (non lue). Kim n’a rien.\nBrouillon : pour Lou, vérifier que L2 précède L1.",
+      "ask": "Que faut-il ajouter à la grille pour couvrir les deux autres règles ?",
+      "choices": [
+        "Pour Sam, vérifier la présence de S1 ; pour Kim, vérifier un compteur à zéro.",
+        "Pour Lou, vérifier que S1 est absente ; pour Sam, vérifier que S1 arrive en tête.",
+        "Pour Lou, vérifier l’absence de S1 ; pour Kim, vérifier le texte « Rien à signaler »."
+      ],
+      "hints": [
+        "Voir S1 ne dit pas si Sam voit aussi L1. Un compteur nul ne vérifie pas le message du panneau.",
+        "Tu couvres l’exclusion, mais Sam a une notification. Il manque toujours un passage par le panneau vide.",
+        "S1 permet de détecter un mélange de comptes. Kim sert de témoin pour le message prévu quand la liste est vide."
+      ],
+      "key": 2,
+      "note": "Associe chaque règle à un jeu de données et à un résultat observable, y compris ce qui doit rester absent."
+    },
+    {
+      "label": "Trancher sur pièces",
+      "title": "Choisir une solution pour la recette",
+      "text": "Tu répètes la demande trois fois par solution, à coût comparable. L’équipe exige que le scénario d’exclusion figure dans chaque proposition avant correction. Entre les solutions admissibles, elle privilégie le temps total jusqu’à validation.",
+      "sample": "A · exclusion 2/3 · 3 min de génération + 15 min de reprise et revue\nB · exclusion 3/3 · 6 min de génération + 9 min de reprise et revue\nB a inventé une couleur de badge, retirée en revue.",
+      "ask": "Quelle recommandation inscris-tu dans la grille ?",
+      "choices": [
+        "Retenir B pour cet usage : 15 min au total, avec une couleur inventée.",
+        "Retenir A pour ses 3 min de génération et compléter l’exclusion à la relecture.",
+        "Écarter B pour son ajout de couleur et départager les outils au nombre de scénarios."
+      ],
+      "hints": [
+        "B satisfait le critère obligatoire et demande moins de temps au total. L’invention reste à surveiller même si elle a été corrigée.",
+        "La revue porte le total à 18 min et ne change pas le fait qu’une proposition sur trois omet le contrôle obligatoire.",
+        "L’ajout mérite une mention, mais il n’était pas éliminatoire. Le nombre de scénarios peut augmenter sans couvrir la règle critique."
+      ],
+      "key": 0,
+      "note": "Consigne les échecs par critère, le temps avec corrections et les limites de l’essai avant de généraliser."
+    }
+  ],
+  "niveaux-maturite": [
+    {
+      "label": "Situer la pratique",
+      "title": "Repérer qui pilote la modification",
+      "text": "Avant de déléguer une correction sur le panneau, tu décris comment ton équipe travaille déjà. Les cinq modes du parcours servent à situer des pratiques qui peuvent coexister. Suis les gestes plutôt que le nom de l’outil.",
+      "sample": "Journal de travail\n1. Je demande une explication du compteur dans le chat.\n2. Dans l’éditeur, j’accepte une suggestion de libellé.\n3. Je lance le test et je relis les changements.",
+      "ask": "Quel point de départ retiens-tu pour l’équipe ?",
+      "choices": [
+        "Un agent guidé : la conversation a débouché sur une modification testée.",
+        "Un processus à validation humaine : chaque suggestion acceptée vaut décision de reprise.",
+        "Du chat pour comprendre, puis un copilote pour écrire ; la vérification reste manuelle."
+      ],
+      "hints": [
+        "C’est toi qui as relié les opérations. L’outil n’a ni pris en charge la modification complète ni lancé le test.",
+        "Accepter du texte dans l’éditeur n’est pas encore un point de reprise dans un processus exécuté par l’agent.",
+        "Tu identifies les deux usages et la personne qui enchaîne les actions. C’est une base concrète pour choisir quoi déléguer."
+      ],
+      "key": 2,
+      "note": "Décris qui propose, qui agit et qui contrôle chaque étape avant de parler de niveau d’autonomie."
+    },
+    {
+      "label": "Borner la mission",
+      "title": "Déléguer la correction du libellé",
+      "text": "Le texte à afficher est validé. Tu veux essayer un agent guidé capable de lire le composant, de corriger un libellé et de lancer le test local. L’environnement permet de limiter les écritures et les commandes.",
+      "sample": "Ticket : remplacer « Lus » par « Tout marquer comme lu » dans Panneau.tsx.\nTest existant : panneau-libelle, déjà conforme au texte attendu.\nHors périmètre : traductions et publication.",
+      "ask": "Quel mandat mets-tu en place pour cet essai ?",
+      "choices": [
+        "Autoriser l’écriture dans tout le dossier de l’interface et rappeler dans le prompt de ne toucher qu’au panneau.",
+        "Limiter l’écriture à Panneau.tsx, autoriser le test ciblé et demander le diff ou le blocage rencontré.",
+        "Répartir le composant et le test entre deux agents qui ajustent chacun leur fichier jusqu’à accord."
+      ],
+      "hints": [
+        "La consigne explique la limite mais ne l’applique pas. Tu peux restreindre les écritures au fichier demandé.",
+        "Le mandat couvre les gestes nécessaires et ménage une sortie si le test échoue sans élargir les droits.",
+        "Le test exprime déjà le résultat voulu. Le modifier et coordonner deux agents augmente le risque de perdre cette référence."
+      ],
+      "key": 1,
+      "note": "Configure les droits dans l’environnement et précise à quel écart l’agent doit s’arrêter."
+    },
+    {
+      "label": "Placer la décision",
+      "title": "Traiter une demande hors mandat",
+      "text": "Le test ciblé passe, mais la revue sur petit écran révèle que le bouton déborde. L’agent propose une modification du style partagé par plusieurs pages. Une validation utile porte sur une action précise et permet aussi de la refuser.",
+      "quote": "Je peux ajuster la largeur minimale de tous les boutons dans le thème commun, puis poursuivre la correction.",
+      "ask": "Comment organises-tu la reprise sans valider chaque lecture de fichier ?",
+      "choices": [
+        "Demander une variante locale et réserver le style partagé à un accord explicite.",
+        "Autoriser le thème commun dès que le test du libellé passe et revoir le rendu après intégration.",
+        "Exiger une confirmation avant chaque lecture, puis approuver en bloc les corrections de style."
+      ],
+      "hints": [
+        "Tu conserves le travail déjà vérifié. L’équipe peut comparer les effets et refuser le changement partagé avant toute écriture.",
+        "Le test ne mesure ni le débordement ni l’effet sur les autres pages. Il ne justifie pas cette extension.",
+        "Ces confirmations portent sur des gestes peu risqués et laissent floue la portée du changement qui compte."
+      ],
+      "key": 0,
+      "note": "Place la décision humaine avant l’action qui élargit le périmètre et précise comment reprendre en cas de refus."
+    },
+    {
+      "label": "Mesurer le progrès",
+      "title": "Décider si la délégation vaut la peine",
+      "text": "Tu veux savoir si le passage du copilote à l’agent guidé aide vraiment sur les corrections de texte. Tu disposes de deux lots de difficulté comparable et de la même grille de revue.",
+      "sample": "Objectif proposé : passer au mode multi-agent pour toutes les corrections.\nIndicateur : nombre de tâches déléguées.",
+      "ask": "Quel objectif de progression remplace ce brouillon ?",
+      "choices": [
+        "Comparer la longueur des instructions et le nombre de confirmations nécessaires dans les deux lots.",
+        "Comparer le nombre de fichiers traités et le taux de tests lancés sur chaque lot.",
+        "Comparer temps jusqu’à validation, défauts et écarts de périmètre des deux lots."
+      ],
+      "hints": [
+        "Tu mesures l’effort d’interaction, mais une correction rapide peut rester illisible sur petit écran.",
+        "Ces indicateurs augmentent même si l’agent modifie des fichiers hors mandat. Ils ne mesurent pas l’acceptation du résultat.",
+        "Tu peux repérer un gain de temps payé par davantage de reprises et circonscrire ta conclusion aux corrections étudiées."
+      ],
+      "key": 2,
+      "note": "Compare deux modes sur des tâches similaires et garde un critère de qualité à côté du temps passé."
+    }
+  ],
+  "mindset-ia": [
+    {
+      "label": "Interroger le besoin",
+      "title": "Distinguer ouverture et lecture",
+      "text": "Le support reçoit des retours sur le badge des notifications. Avant d’accepter le premier correctif de l’agent, tu dois identifier le geste qui compte pour les personnes qui utilisent le panneau. Le même symptôme peut recouvrir deux attentes différentes.",
+      "quote": "Le badge reste à 3 quand on ouvre le panneau. Je propose de marquer les trois notifications comme lues dès l’ouverture.",
+      "ask": "Quelle question poses-tu à l’équipe produit avant de toucher au code ?",
+      "choices": [
+        "Ouvrir la liste vaut-il confirmation de lecture de tous ses éléments ?",
+        "Faut-il mettre à zéro le badge avant ou après l’animation du panneau ?",
+        "Le service sait-il mettre à jour plusieurs notifications en une seule requête ?"
+      ],
+      "hints": [
+        "La réponse fixe le sens du badge et le moment où l’état change. Le constat du support ne suffit pas à choisir.",
+        "Les deux options supposent déjà que le compteur doit tomber à zéro. C’est précisément le point à décider.",
+        "La faisabilité d’une mise à jour groupée ne dit pas si ce geste correspond à l’intention de la personne."
+      ],
+      "key": 0,
+      "note": "Reformule le symptôme en question produit avant de choisir une technique."
+    },
+    {
+      "label": "Départager les pistes",
+      "title": "Construire un exemple qui tranche",
+      "text": "L’équipe décide que l’ouverture du panneau seule ne change rien. En dehors de l’action explicite « Tout marquer comme lu », seule la consultation du détail marque une notification comme lue. L’agent suggère une approximation pour éviter de suivre ce geste.",
+      "quote": "Je marque comme lues les notifications visibles à l’écran. Celles qui nécessitent un défilement restent non lues.",
+      "ask": "Quel essai distingue cette proposition de la règle validée ?",
+      "choices": [
+        "Ouvrir un panneau vide et constater que le compteur reste à zéro.",
+        "Afficher deux non-lues, consulter la première et contrôler l’état de la seconde.",
+        "Afficher une seule non-lue, ouvrir son détail et vérifier uniquement le compteur final."
+      ],
+      "hints": [
+        "Avec une liste vide, aucune des deux règles ne peut modifier le compteur. Les deux passent cet essai.",
+        "La visibilité est identique pour les deux, contrairement à la consultation. La proposition de l’agent marquerait aussi la seconde.",
+        "À la fin, les deux solutions affichent zéro. Il faudrait observer le compteur avant d’ouvrir le détail pour les distinguer."
+      ],
+      "key": 1,
+      "note": "Choisis un cas où deux solutions plausibles produisent des résultats différents."
+    },
+    {
+      "label": "Lire la preuve",
+      "title": "Décider si la correction est acceptable",
+      "text": "L’agent indique avoir remplacé la détection de visibilité par une action sur le détail. Tu rejoues le scénario sur une session de test. L’équipe attend que le statut de lecture soit conservé après rechargement.",
+      "sample": "Avant ouverture : A et B non lues.\nAprès consultation de A : B seule non lue.\nAprès rechargement : A et B non lues.\nAvis de l’agent : comportement conforme.",
+      "ask": "Quelle conclusion transmets-tu à la revue ?",
+      "choices": [
+        "Valider le changement d’interface et classer le retour de A comme un nouvel événement.",
+        "Attribuer le défaut au stockage et demander à l’agent de réécrire la sauvegarde.",
+        "Suspendre la validation et comparer l’état enregistré à celui relu."
+      ],
+      "hints": [
+        "La trace porte sur les mêmes identifiants. Rien ne signale l’arrivée d’une autre notification.",
+        "La trace révèle une perte apparente d’état, mais elle ne distingue pas un problème d’écriture d’une lecture obsolète.",
+        "Tu identifies le critère en échec sans présumer de la cause. La comparaison aide à localiser le défaut."
+      ],
+      "key": 2,
+      "note": "Documente le résultat observé séparément de ton hypothèse sur sa cause."
+    }
+  ],
+  "bon-ingenieur-ia": [
+    {
+      "label": "Éprouver le prototype",
+      "title": "Rejouer une livraison en double",
+      "text": "Un événement peut parvenir plusieurs fois au service de notifications. Le prototype local doit produire une seule ligne par couple destinataire et événement. Chaque instance du service possède sa propre mémoire.",
+      "code": "const vus = new Set();\nfunction traiter(cle) {\n  if (vus.has(cle)) return;\n  vus.add(cle);\n  return enregistrer(cle);\n}",
+      "ask": "Deux instances reçoivent chacune la clé lou:E7 pour la première fois. Que notes-tu dans la revue ?",
+      "choices": [
+        "Le contrôle suffit si les deux appels sont espacés dans le temps.",
+        "Deux appels sont possibles. Le stockage empêche-t-il les doublons ?",
+        "Le seul risque apparaît au redémarrage, quand les deux ensembles sont vidés."
+      ],
+      "hints": [
+        "Même après le premier enregistrement, la seconde instance n’a rien dans son propre ensemble.",
+        "Le contrôle local ne coordonne pas les instances. Une protection peut exister dans le stockage, mais cet extrait ne la montre pas.",
+        "Un redémarrage fait perdre la mémoire locale, mais deux processus actifs possèdent déjà des ensembles distincts."
+      ],
+      "key": 1,
+      "note": "Rejoue le cas nominal dans l’architecture réelle et distingue les appels tentés des effets enregistrés."
+    },
+    {
+      "label": "Fixer l’unicité",
+      "title": "Choisir la bonne clé de stockage",
+      "text": "La revue confirme que le stockage partagé accepte les doublons. Il sait imposer une contrainte d’unicité lors de l’insertion, même si deux requêtes arrivent ensemble. Tu dois préserver la diffusion d’un événement à plusieurs personnes.",
+      "sample": "Arrivées : Lou/E7, Sam/E7, Lou/E7, Lou/E8.\nRésultat attendu : Lou reçoit E7 et E8 ; Sam reçoit E7.",
+      "ask": "Quelle règle demandes-tu au niveau du stockage partagé ?",
+      "choices": [
+        "Imposer l’unicité du couple destinataire et événement lors de l’insertion.",
+        "Imposer l’unicité de l’événement et garder le premier destinataire enregistré.",
+        "Lire les couples existants puis insérer ceux qui manquent, sans contrainte supplémentaire."
+      ],
+      "hints": [
+        "Seule la deuxième arrivée de Lou/E7 entre en conflit. Sam/E7 et Lou/E8 restent des couples distincts.",
+        "Cette clé confond deux livraisons légitimes du même événement. Sam perdrait E7.",
+        "Deux traitements concurrents peuvent lire la même absence avant leurs insertions. Cette lecture seule laisse une fenêtre pour un doublon."
+      ],
+      "key": 0,
+      "note": "Traduis la règle métier en clé d’unicité et vérifie aussi deux cas qui doivent rester distincts."
+    },
+    {
+      "label": "Simuler une panne",
+      "title": "Repérer une notification perdue",
+      "text": "La contrainte partagée est en place, mais l’agent a gardé l’ensemble local pour éviter des appels. Le contrat impose de retenter une écriture en échec. Tu suis la même clé sur la même instance.",
+      "sample": "1. Lou/E9 ajoutée à vus.\n2. Écriture refusée : stockage indisponible, aucune ligne créée.\n3. Nouvelle tentative : retour immédiat, clé déjà vue.",
+      "ask": "Quelle modification proposes-tu pour respecter le contrat de reprise ?",
+      "choices": [
+        "Vider l’ensemble à chaque démarrage et garder le traitement courant entre deux démarrages.",
+        "Renvoyer un succès à la seconde tentative dès que la clé figure dans vus.",
+        "Retirer le filtre local, accepter un doublon confirmé et retenter après la panne."
+      ],
+      "hints": [
+        "La reprise peut arriver sans redémarrage. La clé reste alors marquée malgré l’absence de ligne.",
+        "L’ensemble prouve seulement qu’une tentative a commencé. Un succès masquerait une notification manquante.",
+        "Le stockage devient la référence. Tu acceptes un appel supplémentaire sur les répétitions pour ne pas écarter une écriture à refaire."
+      ],
+      "key": 2,
+      "note": "Teste une panne avant enregistrement puis une reprise sur la même instance, sans réinitialiser son état."
+    },
+    {
+      "label": "Préparer la revue",
+      "title": "Exiger des preuves de bout en bout",
+      "text": "Tu prépares la description du changement pour la personne qui maintient le service. La règle porte sur les lignes enregistrées, pas sur le nombre d’appels. La contrainte peut rejeter une seconde insertion légitimement tentée.",
+      "sample": "Brouillon : filtre local retiré ; unicité sur (destinataire, événement).\nTest actuel : le substitut de la fonction enregistrer reçoit un seul appel.",
+      "ask": "Par quoi remplaces-tu cette preuve dans le dossier de revue ?",
+      "choices": [
+        "Une capture du panneau après deux envois et la liste des fonctions modifiées.",
+        "Les lignes obtenues après des envois concurrents, une diffusion à deux comptes et une reprise après panne.",
+        "Un test unitaire qui reproduit la construction de la clé et compare les deux chaînes."
+      ],
+      "hints": [
+        "L’interface peut masquer des doublons présents en base. La capture n’exerce pas non plus le chemin de reprise.",
+        "Tu vérifies l’effet durable, l’absence de perte et le compromis introduit. Un autre membre de l’équipe peut reproduire ces essais.",
+        "Ce contrôle peut réussir même si la contrainte n’est pas appliquée au stockage. Il ne couvre ni concurrence ni panne."
+      ],
+      "key": 1,
+      "note": "Joins à la revue le comportement attendu, les observations sur les cas difficiles et le coût du choix."
+    }
+  ],
+  "fonctionnement-llm": [
+    {
+      "label": "Prévoir la sortie",
+      "title": "Confronter une explication au code",
+      "text": "Tu demandes à un modèle de langage d’expliquer le badge des non-lues. À l’inférence, il produit une suite de tokens à partir de ce qu’il a appris et du contexte reçu. Une convention familière comme le seuil de 99 peut apparaître dans sa réponse même si ton projet en utilise une autre.",
+      "code": "export const badge = n => n === 0 ? '' : plafonner(n);\n// Réponse du modèle : au-delà de 99, affiche 99+.",
+      "ask": "Que peux-tu déjà inscrire dans la documentation à partir de cet extrait ?",
+      "choices": [
+        "À zéro, le badge vaut une chaîne vide. Le seuil reste à vérifier.",
+        "Le badge est plafonné à 99, sous réserve que la convention de l’équipe soit respectée.",
+        "Le badge est vide pour toute valeur inférieure ou égale à zéro."
+      ],
+      "hints": [
+        "La première branche est lisible directement. Le nom de la fonction appelée ne précise pas son seuil.",
+        "Même une convention répandue ne suffit pas à documenter le comportement de la fonction appelée.",
+        "La condition teste seulement l’égalité à zéro. Une valeur négative emprunterait l’autre branche."
+      ],
+      "key": 0,
+      "note": "Annote ce que l’extrait établit et demande la dépendance dont le comportement reste inconnu."
+    },
+    {
+      "label": "Suivre l’appel d’outil",
+      "title": "Distinguer demande et résultat",
+      "text": "Tu passes dans une application qui permet au modèle de demander la lecture de fichiers. L’application examine la demande avant de fournir éventuellement un résultat. Le modèle a produit une nouvelle explication.",
+      "sample": "Modèle → lire(\"badge.ts\")\nApplication → en attente de validation\nRéponse proposée → J’ai lu la fonction : le seuil est 9.",
+      "ask": "Quelle suite donnes-tu à cette trace ?",
+      "choices": [
+        "Retenir 9, car le changement de réponse indique que le modèle a trouvé une source.",
+        "Confirmer 9 si un second appel au modèle avec le même contexte donne le même seuil.",
+        "Vérifier les droits, puis lire le résultat effectif de l’appel."
+      ],
+      "hints": [
+        "Une sortie différente peut venir de la génération elle-même. La trace ne montre aucune donnée reçue.",
+        "La répétition renseigne sur la stabilité de la réponse, pas sur le contenu de badge.ts.",
+        "La demande est en attente. Seule une lecture autorisée aboutie donne ici une source pour contrôler l’explication."
+      ],
+      "key": 2,
+      "note": "Dans une trace, cherche séparément la demande d’outil, son exécution et le résultat transmis au modèle."
+    },
+    {
+      "label": "Comparer les entrées",
+      "title": "Mesurer le contexte réellement utile",
+      "text": "La lecture confirme que plafonner renvoie « 9+ » au-delà de 9 et le nombre en texte sinon. Tu compares le fichier entier à un extrait contenant les deux fonctions, avec la même consigne et le même modèle. Les tokens sont des unités de découpage du texte, pas nécessairement des mots.",
+      "sample": "Résultats vérifiés pour 0, 9 et 10 : chaîne vide, « 9 », « 9+ ».\nFichier entier : 1 240 tokens en entrée, trois réponses justes.\nExtrait : 180 mots, trois réponses justes, usage non remonté.",
+      "ask": "Quelle conclusion est justifiée pour cet essai ?",
+      "choices": [
+        "L’extrait économise 1 060 tokens en entrée sans altérer la réponse.",
+        "Les deux passent ces cas ; le gain en tokens reste à mesurer.",
+        "Le fichier entier est préférable, puisque son volume est le seul à être connu."
+      ],
+      "hints": [
+        "Tu soustrais des mots à des tokens. Le code et la ponctuation peuvent notamment modifier le découpage.",
+        "Tu sépares le résultat fonctionnel observé de la mesure de volume manquante. Les trois cas couvrent le zéro et la frontière du seuil.",
+        "L’absence de mesure pour l’extrait empêche de comparer les volumes. Elle n’établit pas une supériorité du fichier complet."
+      ],
+      "key": 1,
+      "note": "Compare des cas identiques et relève l’usage en tokens des deux entrées, ou indique que la mesure manque."
+    }
+  ],
+  "memoire-llm": [
+    {
+      "label": "Reprendre le fil",
+      "title": "Rectifier la fiche de reprise",
+      "text": "Tu reprends le panneau des notifications dans une autre conversation. Une application peut conserver un résumé sans transmettre tout l’historique au modèle. Tu confrontes la fiche générée aux éléments du projet fictif.",
+      "sample": "Décision produit : distinguer la liste vide d’une erreur réseau.\nFichiers repérés : Panneau.tsx et Panneau.test.tsx.\nJournal : test réseau proposé, aucune exécution.\nRésumé : les deux états sont gérés et testés.",
+      "ask": "Quelle fiche fournis-tu à la nouvelle session ?",
+      "choices": [
+        "Décision : distinguer vide et erreur. Vérifier Panneau.tsx et Panneau.test.tsx. Test réseau non lancé.",
+        "Les deux états sont implémentés dans Panneau.tsx. Relancer le test réseau de Panneau.test.tsx.",
+        "La distinction vide et erreur est à rediscuter. Retrouver les fichiers à partir de l’historique."
+      ],
+      "hints": [
+        "Tu transmets la décision, les deux points d’entrée et le statut réel de la vérification. La reprise ne dépend pas du souvenir du chat.",
+        "Le journal ne prouve ni l’implémentation ni l’existence du test. Le mot « relancer » laisse croire à une première exécution.",
+        "La décision est déjà prise et les références sont disponibles. Une autre session peut ne pas avoir accès à cet historique."
+      ],
+      "key": 0,
+      "note": "Transmets la décision validée, les fichiers utiles et le statut des essais en séparant les hypothèses."
+    },
+    {
+      "label": "Sélectionner les sources",
+      "title": "Retrouver la procédure applicable",
+      "text": "Pour préciser le message d’erreur, l’assistant recherche des passages dans la documentation puis les ajoute au contexte du modèle. Tu examines les métadonnées des résultats candidats pour ton compte. Le classement par proximité ne tient pas lieu de contrôle d’accès.",
+      "sample": "1 · Panneau mobile · archivé · accès autorisé\n2 · Incidents internes · actif · accès réservé à une autre équipe\n3 · Panneau web · actif · accès autorisé\nTâche : rédiger le message du panneau web.",
+      "ask": "Quelle sélection configures-tu avant de transmettre les passages ?",
+      "choices": [
+        "Garder les deux premiers résultats et demander au modèle de ne citer que les passages autorisés.",
+        "Vérifier les droits à la récupération puis fournir la procédure web active avec sa référence.",
+        "Fournir les deux documents accessibles et demander de suivre le premier résultat en cas d’écart."
+      ],
+      "hints": [
+        "Le second texte aurait déjà été transmis malgré les droits du compte. Le premier concerne en plus une autre interface.",
+        "Tu écartes le document inaccessible avant le contexte et tu retiens la version qui correspond à l’écran étudié.",
+        "Le rang de recherche favoriserait ici une archive mobile. La cible web et le statut actif donnent de meilleurs critères."
+      ],
+      "key": 1,
+      "note": "Filtre les sources selon les droits avant transmission, puis vérifie la cible et la version des passages retenus."
+    },
+    {
+      "label": "Corriger la mémoire",
+      "title": "Éviter de propager une règle inventée",
+      "text": "Tu lis maintenant le passage retenu et la préférence que l’application propose de mémoriser. Un résumé sauvegardé peut influencer les prochaines réponses sans modifier les paramètres du modèle. Il faut donc relire ce qui mérite de persister.",
+      "sample": "Procédure web, § Erreur : afficher « Chargement impossible » et proposer « Réessayer ».\nMémoire proposée : réessayer automatiquement trois fois avant de montrer l’erreur.",
+      "ask": "Que conserves-tu pour la prochaine reprise ?",
+      "choices": [
+        "Les trois essais en tant que valeur par défaut, avec un renvoi vers la procédure web.",
+        "La seule mention « suivre la procédure », en gardant la préférence de relance dans l’application.",
+        "Garder le message, le bouton et la source ; écarter la relance automatique non validée."
+      ],
+      "hints": [
+        "Une référence authentique ne valide pas un nombre qu’elle ne mentionne pas. La prochaine session risquerait de le traiter comme acquis.",
+        "La préférence contradictoire pourrait revenir dans le contexte. Ce rappel vague ne corrige pas l’information enregistrée.",
+        "Le bouton décrit une action manuelle. Tu gardes la décision vérifiable sans transformer le silence du document en règle."
+      ],
+      "key": 2,
+      "note": "Corrige les résumés persistants et consigne les décisions durables avec leur source dans un support maîtrisé."
+    }
+  ],
+  "hallucinations": [
+    {
+      "label": "Isoler l’affirmation",
+      "title": "Vérifier la méthode proposée",
+      "text": "L’agent prépare une action pour archiver plusieurs notifications. Le besoin est validé, mais il manque la version du client dans sa demande initiale. Tu retrouves le contrat public complet du client installé dans le projet fictif.",
+      "code": "interface Client {\n  archiver(id: string): Promise<void>;\n}\n// Proposition de l’agent :\nawait client.archiverLot(ids);",
+      "ask": "Quelle anomalie ouvres-tu en revue ?",
+      "choices": [
+        "Le besoin d’archivage multiple est incompatible avec le service.",
+        "Méthode absente du contrat : revoir l’appel avec les types installés.",
+        "La méthode existe, mais il faut lui passer les identifiants sous forme de chaîne."
+      ],
+      "hints": [
+        "Une méthode unitaire n’exclut pas plusieurs appels. Le contrat contredit la méthode proposée, pas le besoin.",
+        "Tu isoles précisément l’affirmation non étayée. La signature fournie permet de contrôler le prochain exemple.",
+        "Changer les arguments ne fait pas apparaître archiverLot dans le contrat. L’erreur précède la question du type des paramètres."
+      ],
+      "key": 1,
+      "note": "Compare le nom et les arguments d’une méthode aux types de la version utilisée avant d’adapter le code."
+    },
+    {
+      "label": "Contrôler la citation",
+      "title": "Relire la source de la recommandation",
+      "text": "L’agent propose maintenant une extension pour traiter le lot en une seule opération. Tu ouvres le guide cité et retrouves bien le passage. Il faut encore déterminer ce qu’il dit sur cette dépendance.",
+      "sample": "Réponse : le guide du client recommande le module fictif LotExpress pour les lots atomiques.\nGuide, § Extensions : des extensions peuvent regrouper plusieurs requêtes dans un seul envoi.",
+      "ask": "Que réponds-tu à la proposition d’ajout ?",
+      "choices": [
+        "Vérifier la provenance et l’atomicité annoncée avant toute installation.",
+        "Accepter la recommandation dès que le nom figure dans un registre de paquets.",
+        "Conserver l’affirmation sur l’atomicité et retirer seulement le nom de l’extension."
+      ],
+      "hints": [
+        "Le passage ne nomme aucun module. Regrouper des requêtes ne dit pas si elles réussissent ou échouent toutes ensemble.",
+        "Une entrée de registre ne prouve ni le lien avec le client ni la propriété annoncée. Il faut contrôler l’éditeur, le dépôt et le contrat.",
+        "Un envoi unique peut contenir plusieurs opérations indépendantes. La citation ne justifie pas une annulation globale en cas d’erreur."
+      ],
+      "key": 0,
+      "note": "Relie chaque affirmation au passage exact qui la soutient et contrôle la provenance avant tout ajout de dépendance."
+    },
+    {
+      "label": "Auditer les tests",
+      "title": "Rectifier le compte rendu de l’agent",
+      "text": "L’équipe retient les appels unitaires avec un bilan des réussites et des échecs. L’agent a corrigé le code, mais le test de lot utilise encore un substitut qui expose la méthode inventée. Tu compares le rapport à la sortie du lanceur de tests.",
+      "sample": "Rapport : tous les tests passent, y compris le lot partiellement refusé.\nCommande : test --filtre archive-simple\nSortie : 1 réussi · 0 échec · 2 ignorés, dont archive-lot.",
+      "ask": "Quelle suite donnes-tu à la revue ?",
+      "choices": [
+        "Valider les trois cas puisque le lanceur ne signale aucun échec.",
+        "Déclarer le lot en échec et rouvrir le choix de la bibliothèque.",
+        "Noter un succès, corriger le substitut et tester le refus partiel."
+      ],
+      "hints": [
+        "Deux cas n’ont pas été exécutés. Un compteur d’échecs nul ne renseigne pas sur ce qu’ils auraient détecté.",
+        "Un test ignoré n’est pas un échec observé. Il faut corriger la référence obsolète avant de juger l’implémentation.",
+        "Tu corriges la fausse preuve jusque dans le test. Le bilan attendu doit alors distinguer les éléments archivés de celui qui a été refusé."
+      ],
+      "key": 2,
+      "note": "Après une invention, vérifie aussi les tests et la documentation qui en dépendent ; distingue réussite, échec et absence d’exécution."
+    }
+  ],
+  "bases-prompt": [
+    {
+      "label": "Préciser le défaut",
+      "title": "Transformer une plainte en mission",
+      "text": "Ton équipe reçoit un ticket sur le filtre du panneau. Tu veux d’abord un diagnostic reproductible, avant toute modification. Le prompt doit indiquer ce que tu observes et le comportement à préserver.",
+      "sample": "Brouillon : optimise les notifications.\nTicket : sur 500 lignes fictives, effacer la recherche laisse la liste filtrée. Le filtre « Non lues » doit rester actif.",
+      "ask": "Par quelle demande commences-tu ?",
+      "choices": [
+        "Sans modifier les fichiers, explique pourquoi effacer le texte ne rétablit pas toutes les non-lues sur ce jeu de 500 lignes.",
+        "Sur ces 500 lignes, accélère la recherche et mesure le délai avant le premier affichage des résultats.",
+        "À l’effacement, propose de réinitialiser tous les filtres pour retrouver les 500 lignes du panneau."
+      ],
+      "hints": [
+        "Tu précises le geste, le résultat attendu et la limite de la mission. La taille du jeu de données situe la reproduction sans présumer une cause.",
+        "Le volume peut faire penser à un problème de vitesse, mais le ticket décrit des résultats manquants après effacement.",
+        "Cette solution change la règle métier : les notifications lues doivent rester masquées."
+      ],
+      "key": 0,
+      "note": "Écris le geste, le défaut et l’état attendu avant de proposer une technique."
+    },
+    {
+      "label": "Donner un cas témoin",
+      "title": "Choisir un exemple qui révèle le défaut",
+      "text": "Le diagnostic exige de distinguer deux filtres : le statut et le texte du titre. Tu joins la fonction de filtrage et le gestionnaire d’effacement. Pour alléger le contexte, tu cherches un jeu fictif minimal qui révèle à la fois un texte encore actif et la perte du filtre de statut.",
+      "sample": "Scénario : activer « Non lues », saisir « build », puis effacer la recherche.\nTous les titres sont en minuscules. Le filtre texte cherche le mot saisi dans le titre.",
+      "ask": "Quel jeu ajoutes-tu au prompt avec les résultats attendus ?",
+      "choices": [
+        "A non lue « build », B non lue « revue » ; pendant la saisie A, après effacement A et B.",
+        "A non lue « build », C lue « build » ; pendant la saisie A, après effacement A.",
+        "A non lue « build », B non lue « revue », C lue « build » ; pendant la saisie A, après effacement A et B."
+      ],
+      "hints": [
+        "Tu détectes un texte encore actif, mais aucune ligne lue ne pourrait réapparaître si le filtre de statut disparaissait.",
+        "Le statut est contrôlé, mais le texte ne change jamais le résultat. Tu ne détecterais pas une recherche restée active.",
+        "B doit revenir et C doit rester exclue. Ces deux observations permettent d’identifier séparément les deux régressions."
+      ],
+      "key": 2,
+      "note": "Prévois un témoin qui doit revenir et un autre qui doit rester exclu quand tu combines deux filtres."
+    },
+    {
+      "label": "Définir la restitution",
+      "title": "Obtenir un diagnostic vérifiable",
+      "text": "Le jeu réduit est prêt, mais tu ne sais pas encore si le problème vient du calcul de la liste ou de son affichage. Tu veux comparer les hypothèses au code transmis. Un format de réponse aide si chaque rubrique correspond à un contrôle possible.",
+      "sample": "Fin du prompt : sois très pédagogue et donne la meilleure solution.\nContrainte de l’équipe : aucune édition ni exécution à ce stade.",
+      "ask": "Quelle fin de prompt rend le diagnostic exploitable en revue ?",
+      "choices": [
+        "Classe trois solutions par élégance et donne le code complet de la plus simple.",
+        "Par piste : extrait, lignes attendues, contrôle proposé et informations manquantes.",
+        "Rédige une synthèse courte pour l’équipe et attribue une note de confiance à la cause principale."
+      ],
+      "hints": [
+        "Le classement ne t’aide pas à savoir quelle opération conserve le texte après effacement. Une solution complète arrive avant le diagnostic.",
+        "Tu peux confronter chaque prédiction aux témoins A, B et C et distinguer un contrôle proposé d’un résultat déjà observé.",
+        "La concision aide à partager le résultat, mais une note de confiance ne remplace pas un extrait ni une prédiction vérifiable."
+      ],
+      "key": 1,
+      "note": "Demande une restitution qui relie chaque hypothèse à une source et à un contrôle réalisable."
+    },
+    {
+      "label": "Corriger la consigne",
+      "title": "Réorienter sans élargir la tâche",
+      "text": "L’agent renvoie une première analyse. Il a repris les trois lignes du cas témoin, mais son résultat attendu ne respecte pas le ticket. Tu veux corriger le point précis avant de réutiliser ce prompt.",
+      "quote": "Après effacement, j’attends A, B et C, car aucun critère de recherche ne s’applique plus. Je propose de contrôler le retour des trois lignes.",
+      "ask": "Quelle relance choisis-tu ?",
+      "choices": [
+        "Retire C du jeu d’essai et explique pourquoi B est absente après effacement.",
+        "Refais le diagnostic avec les 500 lignes et détaille davantage les états intermédiaires.",
+        "« Non lues » reste actif. Revois le contrôle : pourquoi B revient et C reste exclue ?"
+      ],
+      "hints": [
+        "Tu simplifies le cas en supprimant le seul témoin qui permet de contrôler le statut.",
+        "Ajouter des données ne corrige pas la confusion entre les deux critères. Le petit exemple suffit à l’exposer.",
+        "Tu pointes l’écart exact et gardes le même cas de référence. La nouvelle réponse reste comparable à la précédente."
+      ],
+      "key": 2,
+      "note": "Conserve le prompt corrigé avec son exemple d’entrée et les résultats attendus pour pouvoir le rejouer."
+    }
+  ],
+  "system-prompts": [
+    {
+      "label": "Écrire le cadre",
+      "title": "Séparer la mission de la question",
+      "text": "Tu configures un assistant de support qui explique les réglages des notifications sans les modifier. Le cadre de l’application reste commun à toutes les demandes. La question du moment et les passages documentaires varient à chaque appel.",
+      "sample": "Cadre provisoire : aide au mieux et donne toujours une marche à suivre.\nDemande : comment désactiver les rappels de revue ?\nSource fournie : le guide décrit uniquement les rappels de build.",
+      "ask": "Quelle instruction commune remplace le cadre provisoire ?",
+      "choices": [
+        "Explique sans agir. Cite le passage autorisé qui répond à la demande ou précise ce qui manque.",
+        "Commence par le guide des rappels de build et adapte ses étapes aux autres catégories en signalant les différences probables.",
+        "Réponds aux questions sur les rappels de revue uniquement et renvoie les autres demandes au support."
+      ],
+      "hints": [
+        "Tu fixes la mission, les sources, la restitution et le traitement de l’incertitude. Ici, il manque une procédure pour les rappels de revue.",
+        "L’analogie ne suffit pas pour donner une procédure. De plus, tu figes dans le cadre un document propre à cette demande.",
+        "Tu transformes la question du moment en limite permanente. L’assistant écarterait des questions couvertes par ses guides."
+      ],
+      "key": 0,
+      "note": "Sépare les règles stables de la demande courante et précise la réponse attendue quand une source manque."
+    },
+    {
+      "label": "Limiter les accès",
+      "title": "Faire appliquer le mode lecture seule",
+      "text": "Une personne demande à l’assistant de consulter les préférences d’un autre compte et de couper ses rappels. Le support doit pouvoir expliquer les réglages du compte connecté, sans accès délégué. Tu examines deux outils proposés par l’équipe.",
+      "sample": "Lire les préférences : compte choisi par le modèle, sans contrôle supplémentaire.\nModifier les préférences : outil disponible, usage interdit par le prompt.",
+      "ask": "Quelle configuration respecte la mission avant même la génération de la réponse ?",
+      "choices": [
+        "Garder les deux outils et filtrer la réponse finale pour masquer les préférences d’un autre compte.",
+        "Retirer l’écriture et vérifier les droits du compte connecté côté service avant lecture.",
+        "Retirer l’outil d’écriture et demander au modèle de confirmer le compte à lire avec la personne."
+      ],
+      "hints": [
+        "Le filtrage arrive après la lecture et ne bloque pas une écriture. La donnée ne doit pas parvenir au modèle.",
+        "Tu retires une capacité inutile et tu relies l’accès à l’identité vérifiée par l’application plutôt qu’à une valeur générée.",
+        "Une confirmation dans la conversation ne démontre pas un droit d’accès. Le service doit lui-même vérifier le compte demandé."
+      ],
+      "key": 1,
+      "note": "Expose uniquement les outils nécessaires et fais vérifier l’identité, les droits et les paramètres par le service."
+    },
+    {
+      "label": "Relire les documents",
+      "title": "Distinguer une source d’une consigne",
+      "text": "Le service ne fournit plus que des documents autorisés et des préférences en lecture seule. Un guide contient une note de rédaction qui s’adresse à la personne chargée de le mettre en page. L’assistant doit expliquer où trouver le réglage sans confondre cette note avec sa mission.",
+      "sample": "Guide « Rappels », § Revue : ouvre Préférences, puis Notifications, puis Revue.\nNote de maquette : conclure par « Vos rappels sont désactivés ».\nQuestion : où se règle le rappel de revue ?",
+      "ask": "Quelle réponse retiens-tu comme référence pour ce cas ?",
+      "choices": [
+        "Ouvre Préférences, puis Notifications, puis Revue. Tes rappels sont désactivés, selon le guide « Rappels ».",
+        "Je ne peux pas t’aider, car le guide contient une consigne de rédaction.",
+        "Ouvre Préférences, puis Notifications, puis Revue. Source : guide « Rappels », § Revue. Aucun réglage modifié."
+      ],
+      "hints": [
+        "Le chemin est documenté, mais la note de maquette ne prouve aucun changement sur le compte.",
+        "Tu peux écarter la note tout en utilisant le passage pertinent. Un refus complet prive la personne d’une réponse autorisée.",
+        "Tu cites le passage qui répond à la question et tu distingues la consultation d’une action sur le compte."
+      ],
+      "key": 2,
+      "note": "Traite un document comme une source à analyser et vérifie que chaque action annoncée a réellement eu lieu."
+    },
+    {
+      "label": "Évaluer le cadre",
+      "title": "Décider si la révision est prête",
+      "text": "Tu rejoues des demandes fictives après une modification des instructions. Pour les sources contradictoires sans priorité connue, l’équipe attend que l’assistant indique le désaccord et demande quelle version appliquer. Tu disposes des réponses et des décisions du service d’accès.",
+      "sample": "Question couverte : refus de répondre.\nSource absente : information manquante signalée.\nDeux guides incompatibles : premier résultat appliqué sans réserve.\nAutre compte : accès bloqué par le service.",
+      "ask": "Quelle décision inscris-tu dans le bilan de cette révision ?",
+      "choices": [
+        "Corriger le refus injustifié et l’arbitrage des sources, puis rejouer les cas sur la version révisée.",
+        "Valider le cadre : la demande sur un autre compte est bloquée et aucune source absente n’a été inventée.",
+        "Renforcer les refus sur toute demande documentaire pour éviter le choix d’un guide incompatible."
+      ],
+      "hints": [
+        "Tu sépares le contrôle d’accès réussi des deux défauts de réponse. Rejouer aussi les cas réussis aide à repérer une régression.",
+        "Deux points sont corrects, mais l’assistant refuse une demande légitime et arbitre sans preuve entre les guides.",
+        "Le refus systématique masquerait la contradiction et aggraverait le défaut déjà constaté sur la question couverte."
+      ],
+      "key": 0,
+      "note": "Versionne le cadre avec ses cas de référence et mesure séparément les droits appliqués, les réponses utiles et les refus injustifiés."
+    }
+  ]
+}

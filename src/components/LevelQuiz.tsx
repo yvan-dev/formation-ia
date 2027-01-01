@@ -1,457 +1,427 @@
-import { useMemo, useState } from 'react';
-
-interface Choice {
-  label: string;
-  points: number;
-}
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { lessonUrl } from '../lib/course';
 
 interface Question {
-  dimension: string;
-  question: string;
-  choices: Choice[];
-}
-
-interface LevelResult {
-  level: number;
   title: string;
-  diagnostic: string;
-  nextGoal: string;
-  plan: string[];
-  recommendation: string;
+  situation: string;
+  question: string;
+  // Les cinq réponses valent de 0 à 4 points, dans l’ordre affiché.
+  choices: [string, string, string, string, string];
 }
 
 const questions: Question[] = [
   {
-    dimension: 'Usage quotidien',
-    question:
-      "Quand vous recevez un nouveau ticket dev, comment utilisez-vous l'IA en premier ?",
+    title: 'Ouvrir un ticket',
+    situation:
+      'Ton équipe veut afficher le nombre de notifications non lues. Choisis la réponse qui ressemble le plus à ta façon de travailler aujourd’hui.',
+    question: 'Quand tu reçois ce ticket, comment utilises-tu l’IA ?',
     choices: [
-      { label: "Je ne l'utilise pas sur cette étape", points: 0 },
-      { label: 'Je pose une question ponctuelle dans un chat', points: 1 },
-      {
-        label: "Je m'appuie sur mon éditeur pour accélérer le code",
-        points: 2,
-      },
-      {
-        label: 'Je délègue une première implémentation puis je révise',
-        points: 3,
-      },
-      {
-        label: 'Je déclenche un workflow structuré avec contrôle humain',
-        points: 4,
-      },
+      'Je commence sans IA.',
+      'Je pose une question dans une discussion avec l’IA.',
+      'Dans mon éditeur, je m’aide de ses suggestions de code.',
+      'Je lui confie une première version, puis je la relis.',
+      'Je lance une suite d’étapes avec des contrôles et mon accord avant la livraison.',
     ],
   },
   {
-    dimension: 'Cadrage',
-    question:
-      "Avant de demander du code à l'IA, quel niveau de cadrage fournissez-vous ?",
+    title: 'Préciser la demande',
+    situation:
+      'Le ticket ne dit pas si ouvrir le panneau suffit pour marquer une notification comme lue. Ce détail change le calcul du compteur.',
+    question: 'Avant de demander du code à l’IA, que précises-tu ?',
     choices: [
-      { label: 'Aucun cadre explicite', points: 0 },
-      { label: 'Un prompt court sans critères de qualité', points: 1 },
-      { label: 'Un contexte, des contraintes et des exemples', points: 2 },
-      {
-        label: 'Une mini-spécification (objectif, critères, limites)',
-        points: 3,
-      },
-      { label: "Une spec standardisée réutilisable par l'équipe", points: 4 },
+      'Je ne donne pas encore de consigne.',
+      'Je décris le compteur en une phrase.',
+      'Je donne le contexte, les contraintes et un exemple.',
+      'Je précise la règle, les tests attendus et ce qui doit rester intact.',
+      'Je remplis un modèle que l’équipe réutilise pour préciser ces critères.',
     ],
   },
   {
-    dimension: 'Validation',
-    question: "Comment vérifiez-vous la sortie produite par l'IA ?",
+    title: 'Tester le résultat',
+    situation:
+      'L’IA propose une modification. Quand tu lis une notification, le compteur passe de deux à un. Mais que se passe-t-il au deuxième clic ?',
+    question: 'Comment vérifies-tu en général le code proposé ?',
     choices: [
-      { label: 'Je copie/colle sans validation systématique', points: 0 },
-      { label: 'Je relis rapidement le résultat', points: 1 },
-      { label: 'Je fais une revue fonctionnelle + tests de base', points: 2 },
-      { label: 'Je valide avec tests, logs et critères de sortie', points: 3 },
-      {
-        label:
-          "Je dispose d'une checklist d'équipe et de garde-fous automatisés",
-        points: 4,
-      },
+      'Je n’ai pas encore de méthode de vérification.',
+      'Je relis rapidement le code.',
+      'Je relis le code et je teste le cas le plus courant.',
+      'Je teste aussi les cas limites et je compare les traces au résultat attendu.',
+      'Je suis une liste de contrôle commune et je lance des tests automatiques.',
     ],
   },
   {
-    dimension: 'Sécurité',
-    question: 'Dans vos prompts, comment gérez-vous les données sensibles ?',
+    title: 'Protéger les données',
+    situation:
+      'Une erreur apparaît sur un compte. Les traces contiennent une adresse e-mail et le texte de plusieurs notifications.',
+    question: 'Comment prépares-tu les exemples que tu donnes à l’IA ?',
     choices: [
-      { label: "Je n'ai pas de règle particulière", points: 0 },
-      { label: 'Je fais attention au cas par cas', points: 1 },
-      { label: "J'anonymise les données les plus critiques", points: 2 },
-      {
-        label: "J'applique des règles explicites par type de donnée",
-        points: 3,
-      },
-      {
-        label: 'Ces règles sont documentées et partagées en équipe',
-        points: 4,
-      },
+      'Je n’ai pas encore de règle pour les données sensibles.',
+      'Je décide au cas par cas de ce que je retire.',
+      'Je remplace les informations personnelles par des exemples fictifs.',
+      'Je vérifie, pour chaque type de donnée, ce que je peux transmettre.',
+      'J’applique des règles écrites que l’équipe utilise et met à jour.',
     ],
   },
   {
-    dimension: 'Qualité de code',
-    question:
-      "Quel est votre niveau d'autonomie avec l'IA sur le code multi-fichiers ?",
+    title: 'Modifier plusieurs fichiers',
+    situation:
+      'Le compteur apparaît dans le menu et sur la page du compte. Il faut modifier les deux écrans et le service qui fournit le total.',
+    question: 'Quelle partie de ce travail confies-tu à l’IA ?',
     choices: [
-      { label: 'Je reste sur des snippets isolés', points: 0 },
-      { label: 'Je traite des petites fonctions simples', points: 1 },
-      { label: 'Je gère des composants ou services entiers', points: 2 },
-      { label: 'Je confie des tâches complètes puis je supervise', points: 3 },
-      {
-        label: 'Je pilote des enchaînements outillés avec validation',
-        points: 4,
-      },
+      'Au plus, quelques lignes de code isolées.',
+      'Une petite fonction, par exemple pour afficher le total.',
+      'Un composant ou un service entier.',
+      'La modification complète, que je supervise et vérifie.',
+      'Plusieurs étapes liées, avec des tests et une validation à chaque étape.',
     ],
   },
   {
-    dimension: 'Collaboration',
-    question: "Dans l'équipe, comment partagez-vous les bonnes pratiques IA ?",
+    title: 'Partager une méthode',
+    situation:
+      'Grâce à une consigne, tu as repéré un double décompte. Une autre personne rencontre le même problème.',
+    question: 'Comment partages-tu ce qui fonctionne avec l’IA ?',
     choices: [
-      { label: 'Aucun partage structuré', points: 0 },
-      { label: 'Partage ponctuel en discussion', points: 1 },
-      { label: 'Bibliothèque de prompts utiles', points: 2 },
-      { label: 'Rituels de revue des workflows IA', points: 3 },
-      {
-        label: 'Référentiel commun (prompts/specs/AGENT.md) maintenu',
-        points: 4,
-      },
+      'Je n’ai pas encore eu l’occasion de le faire.',
+      'J’en parle quand la question se pose.',
+      'J’ajoute mes consignes utiles à un dossier partagé.',
+      'Je revois régulièrement les méthodes avec l’équipe.',
+      'Je tiens à jour avec l’équipe des consignes, des exemples et des règles communes.',
     ],
   },
   {
-    dimension: 'Impact',
-    question: "Comment mesurez-vous l'apport réel de l'IA dans vos sprints ?",
+    title: 'Mesurer le gain',
+    situation:
+      'Le compteur est prêt. L’IA a écrit le code en quelques minutes, mais il a fallu relire et corriger sa proposition.',
+    question: 'Comment sais-tu si l’IA t’a fait gagner du temps ?',
     choices: [
-      { label: 'Je ne mesure pas encore', points: 0 },
-      { label: 'Je me base sur un ressenti global', points: 1 },
-      {
-        label: 'Je suis quelques indicateurs simples (temps, bugs)',
-        points: 2,
-      },
-      { label: 'Je compare avant/après sur des tâches types', points: 3 },
-      {
-        label: 'Nous suivons des indicateurs partagés et exploitables',
-        points: 4,
-      },
+      'Je ne le mesure pas encore.',
+      'Je me fie à mon impression.',
+      'Je note le temps passé et les erreurs trouvées.',
+      'Je compare des tâches similaires avec et sans IA, corrections comprises.',
+      'Avec l’équipe, je suis ces mesures pour décider quoi déléguer.',
     ],
   },
   {
-    dimension: 'Human in the Loop',
-    question: "Dans vos automatisations IA, où placez-vous l'humain ?",
+    title: 'Garder la main',
+    situation:
+      'Un outil peut préparer une correction, lancer les tests et publier une nouvelle version. Ces actions n’ont pas toutes les mêmes conséquences.',
+    question: 'Dans tes tâches automatisées, quand faut-il un accord humain ?',
     choices: [
-      { label: 'Aucune automatisation en place', points: 0 },
-      { label: 'Automatisation minimale sans règles claires', points: 1 },
-      { label: 'Validation humaine en fin de chaîne', points: 2 },
-      { label: 'Validation humaine aux étapes critiques', points: 3 },
-      {
-        label: 'Validation humaine outillée avec seuils et escalade',
-        points: 4,
-      },
+      'Je n’automatise pas encore de tâche avec l’IA.',
+      'J’automatise quelques actions sans règle précise.',
+      'Je vérifie le résultat à la fin.',
+      'Je demande une validation avant chaque action sensible.',
+      'L’outil bloque ces actions et sollicite la personne responsable.',
     ],
   },
   {
-    dimension: 'Agentique',
-    question: 'Quel est votre niveau actuel sur les agents IA ?',
+    title: 'Guider un agent',
+    situation:
+      'Un agent peut lire les fichiers du projet, proposer des changements et exécuter des tests. Tu peux aussi garder la main sur chaque étape.',
+    question: 'Comment travailles-tu avec les agents aujourd’hui ?',
     choices: [
-      { label: "Je n'utilise pas d'agent", points: 0 },
-      { label: 'Je teste ponctuellement des assistants', points: 1 },
-      { label: 'Je délègue des tâches guidées à un agent unique', points: 2 },
-      {
-        label: 'Je supervise des workflows agentiques multi-étapes',
-        points: 3,
-      },
-      {
-        label: 'Je pilote des orchestrations avancées avec garde-fous',
-        points: 4,
-      },
+      'Je n’utilise pas d’agent.',
+      'Je fais quelques essais avec un assistant.',
+      'Je guide un agent sur une tâche précise.',
+      'Je supervise un agent qui enchaîne plusieurs étapes.',
+      'Je coordonne plusieurs agents avec des rôles et des limites explicites.',
     ],
   },
   {
-    dimension: 'Projection',
-    question: 'Quel est votre objectif réaliste à 3 mois ?',
+    title: 'Tirer une leçon',
+    situation:
+      'Après la livraison, le compteur baisse parfois deux fois. L’IA avait proposé ce calcul et les tests n’ont pas repéré le défaut.',
+    question: 'Quand une erreur de ce type se produit, que changes-tu ?',
     choices: [
-      { label: 'Découvrir les bases et les usages utiles', points: 0 },
-      { label: 'Stabiliser un usage régulier au quotidien', points: 1 },
-      { label: 'Industrialiser un workflow dev reproductible', points: 2 },
-      {
-        label: 'Mettre en place des automatisations avec supervision',
-        points: 3,
-      },
-      { label: 'Préparer une orchestration multi-agents pilotée', points: 4 },
+      'Je corrige le défaut sans changer ma façon de travailler.',
+      'Je note le piège pour ma prochaine demande.',
+      'J’ajoute un exemple à mes consignes et je rejoue le cas.',
+      'J’ajoute un test automatique et je modifie mes étapes de vérification.',
+      'Avec l’équipe, je mets à jour les contrôles communs et je suis les récidives.',
     ],
   },
 ];
 
-function getLevel(score: number): LevelResult {
-  if (score <= 8) {
-    return {
-      level: 1,
-      title: 'Chat (Q&A basique)',
-      diagnostic:
-        "Vous démarrez l'usage IA principalement en mode assistance ponctuelle. Le potentiel est là, mais il manque encore un cadre pour sécuriser et accélérer le quotidien dev.",
-      nextGoal:
-        'Passer au niveau 2 (Copilote) avec des prompts réutilisables et une validation systématique.',
-      plan: [
-        'Mettre en place 3 prompts standards (analyse ticket, génération tests, relecture).',
-        'Ajouter une checklist de validation courte avant chaque merge.',
-        'Réaliser 2 exercices guidés sur la formation pour ancrer les réflexes.',
-      ],
-      recommendation:
-        'Commencez par les modules Introduction et bases LLM/prompting avant toute automatisation.',
-    };
-  }
+interface Level {
+  title: string;
+  diagnostic: string;
+  goal: string;
+  plan: [string, string, string];
+  lesson: string;
+  recommendation: string;
+}
 
-  if (score <= 16) {
-    return {
-      level: 2,
-      title: 'Copilote (assistance contextualisée)',
-      diagnostic:
-        "Vous utilisez déjà l'IA comme copilote et vous gagnez du temps. Le prochain levier est de mieux formaliser le cadrage et les critères de qualité.",
-      nextGoal:
-        'Passer au niveau 3 (Agent guidé) en déléguant des tâches complètes sous supervision.',
-      plan: [
-        'Formaliser un template de spec courte avant chaque tâche IA.',
-        'Conduire 1 workflow complet par semaine (plan -> exécution -> review).',
-        "Documenter les erreurs récurrentes et leurs parades dans un référentiel d'équipe.",
-      ],
-      recommendation:
-        'Concentrez-vous sur le module Workflow développeur assisté par IA.',
-    };
-  }
-
-  if (score <= 24) {
-    return {
-      level: 3,
-      title: 'Agent guidé (exécution supervisée)',
-      diagnostic:
-        "Vous êtes au niveau cible court terme: vous déléguez déjà des tâches complètes avec une supervision active. Le gain principal vient maintenant de la standardisation d'équipe.",
-      nextGoal:
-        'Stabiliser ce niveau et préparer le niveau 4 (Human in the Loop).',
-      plan: [
-        "Créer un standard d'équipe pour plan-first et spec-driven.",
-        'Outiller les points de validation humaine sur les tâches sensibles.',
-        "Mesurer le gain sur 2 à 3 cas d'usage réels de sprint.",
-      ],
-      recommendation:
-        "Vous êtes sur la bonne trajectoire. Consolidez la qualité avant d'ouvrir plus d'automatisation.",
-    };
-  }
-
-  if (score <= 32) {
-    return {
-      level: 4,
-      title: 'Human in the Loop (workflow automatisé contrôlé)',
-      diagnostic:
-        'Vous avez déjà un usage avancé, avec automatisation partielle et supervision structurée. Votre enjeu devient la robustesse et la gouvernance.',
-      nextGoal:
-        'Préparer progressivement le niveau 5 sur des périmètres non critiques.',
-      plan: [
-        "Documenter les seuils de validation et d'escalade.",
-        'Séparer explicitement les workflows critiques et non critiques.',
-        "Construire un backlog d'amélioration continue piloté par métriques.",
-      ],
-      recommendation:
-        'Renforcez les modules sécurité, gouvernance et agentique guidée avant tout scale-up.',
-    };
-  }
-
-  return {
-    level: 5,
-    title: 'Swarm (orchestration multi-agents)',
+const levels: Level[] = [
+  {
+    title: 'Chat',
     diagnostic:
-      'Votre maturité est élevée et orientée orchestration. La priorité est de maintenir la fiabilité et la maîtrise des risques au même niveau que la vitesse.',
-    nextGoal:
-      'Conserver la performance tout en maîtrisant les risques opérationnels et juridiques.',
+      'Tu explores ce que l’IA peut apporter à une tâche précise. Une question courte suffit pour commencer, mais elle laisse souvent l’outil deviner les règles du projet.',
+    goal: 'Formule une demande dont tu peux vérifier la réponse.',
     plan: [
-      'Maintenir des garde-fous humains sur les décisions à impact élevé.',
-      'Versionner les règles des agents et tracer les décisions clés.',
-      'Évaluer régulièrement les incidents évités vs la productivité gagnée.',
+      'Choisis un petit ticket. Décris le résultat attendu avec un exemple fictif.',
+      'Demande deux cas de test à l’IA. Joue-les et note ce qui manque.',
+      'Réutilise ta consigne sur deux autres tickets. Garde la version qui demande le moins de corrections.',
     ],
+    lesson: 'bases-prompt',
     recommendation:
-      "Avancez par cas d'usage incrémentaux; évitez la généralisation sans preuve de robustesse.",
-  };
+      'Dans « Les bases du prompt », compare une demande vague et une demande que tu peux tester.',
+  },
+  {
+    title: 'Copilote',
+    diagnostic:
+      'Tu utilises l’IA pour avancer sur une partie du travail. Une suggestion peut sembler juste tout en oubliant un écran ou un cas limite.',
+    goal: 'Valide un plan avant de laisser l’IA modifier plusieurs fichiers.',
+    plan: [
+      'Sur un ticket, écris la règle métier et un exemple où elle ne s’applique pas.',
+      'Demande un plan sans code. Vérifie les fichiers concernés et ajoute un test par étape.',
+      'Essaie ce plan sur deux tâches. Compare les changements au plan et note les écarts.',
+    ],
+    lesson: 'plan-first',
+    recommendation:
+      'Dans « Le principe plan-first », entraîne-toi à repérer une hypothèse avant de passer au code.',
+  },
+  {
+    title: 'Agent guidé',
+    diagnostic:
+      'Tes réponses correspondent à une pratique où tu peux confier une tâche à un agent et en vérifier le résultat. Le risque, c’est que vous interprétiez différemment la même consigne.',
+    goal: 'Rends tes critères de validation utilisables par une autre personne.',
+    plan: [
+      'Choisis une tâche limitée et écris trois résultats attendus, dont un cas limite.',
+      'Fais proposer un plan à l’agent. Vérifie chaque changement avec les tests prévus.',
+      'Demande à une autre personne de rejouer les tests avec tes seules consignes. Précise les étapes ambiguës.',
+    ],
+    lesson: 'workflow-complet',
+    recommendation:
+      'Suis le ticket de l’atelier pas à pas pour vérifier le plan, le code et les tests proposés par l’agent.',
+  },
+  {
+    title: 'Automatisation supervisée',
+    diagnostic:
+      'Tu combines plusieurs étapes de travail avec l’IA. Une revue finale ne suffit pas si l’outil peut déjà publier un changement ou modifier des données.',
+    goal: 'Définis où l’agent doit s’arrêter et qui peut autoriser la suite.',
+    plan: [
+      'Liste les actions d’un agent sur un projet de test. Sépare la lecture, la modification et la publication.',
+      'Limite ses droits. Exige un accord avant publication et simule un refus.',
+      'Rejoue trois scénarios. Vérifie dans les traces qui a autorisé chaque action et comment reprendre la main.',
+    ],
+    lesson: 'assistant-vs-agent',
+    recommendation:
+      'Dans « De l’assistant à l’agent », travaille sur les permissions et la reprise en main d’une tâche.',
+  },
+  {
+    title: 'Multi-agents',
+    diagnostic:
+      'Tes réponses indiquent une pratique avancée de la supervision. Quand plusieurs agents se passent une tâche, une hypothèse du premier peut devenir une fausse certitude pour le suivant.',
+    goal: 'Vérifie ce que chaque agent reçoit, décide et transmet.',
+    plan: [
+      'Sur un projet de test, sépare la rédaction du code et sa revue. Définis les droits de chaque agent.',
+      'Introduis une consigne contradictoire dans un exemple fictif. Vérifie que le second agent signale le conflit.',
+      'Compare trois essais avec un seul agent puis avec deux. Mesure les erreurs et le temps de revue avant de choisir.',
+    ],
+    lesson: 'system-prompts',
+    recommendation:
+      'Dans « Instructions système et limites de confiance », teste les règles qui séparent une instruction d’une donnée.',
+  },
+];
+
+const periods = ['Jours 1 à 7', 'Jours 8 à 20', 'Jours 21 à 30'];
+const maxScore = questions.length * 4;
+
+function Arrow({ back = false }: { back?: boolean }) {
+  return (
+    <svg
+      width="21"
+      height="21"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.85"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={back ? 'M20 12H4m7 7-7-7 7-7' : 'M4 12h16m-7-7 7 7-7 7'} />
+    </svg>
+  );
 }
 
 interface LevelQuizProps {
-  basePath?: string;
+  children?: ReactNode;
 }
 
-export default function LevelQuiz({ basePath = '' }: LevelQuizProps) {
-  const [currentQ, setCurrentQ] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
+export default function LevelQuiz({ children }: LevelQuizProps) {
+  const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
-  const [finished, setFinished] = useState(false);
   const [storageError, setStorageError] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
 
-  const q = questions[currentQ];
-  const score = useMemo(
-    () => answers.reduce((acc, points) => acc + points, 0),
-    [answers],
-  );
-  const maxScore = questions.length * 4;
-  const ratio = useMemo(
-    () => Math.round((score / maxScore) * 100),
-    [score, maxScore],
-  );
-  const result = useMemo(() => getLevel(score), [score]);
+  const finished = step === questions.length;
+  const current = questions[step];
+  const score = answers.reduce((sum, points) => sum + points, 0);
+  const ratio = Math.round((score / maxScore) * 100);
+  const level = 1 + [8, 16, 24, 32].filter((limit) => score > limit).length;
+  const result = levels[level - 1];
+
+  useEffect(() => {
+    if (moved.current) heading.current?.focus();
+  }, [step]);
+
+  function goTo(next: number) {
+    moved.current = true;
+    setStep(next);
+  }
 
   function handleNext() {
-    if (selected === null) return;
-
-    const points = q.choices[selected].points;
-    const nextAnswers = [...answers, points];
-    setAnswers(nextAnswers);
-
-    if (currentQ < questions.length - 1) {
-      setCurrentQ((c) => c + 1);
-      setSelected(null);
-      return;
+    if (answers[step] === undefined) return;
+    if (step === questions.length - 1) {
+      try {
+        localStorage.setItem('placement_quiz_level', String(level));
+        localStorage.setItem('placement_quiz_score', String(ratio));
+        localStorage.setItem('placement_quiz_done', '1');
+      } catch {
+        setStorageError(true);
+      }
     }
-
-    const finalScore = nextAnswers.reduce((total, points) => total + points, 0);
-    try {
-      localStorage.setItem('placement_quiz_done', '1');
-      localStorage.setItem(
-        'placement_quiz_level',
-        String(getLevel(finalScore).level),
-      );
-      localStorage.setItem(
-        'placement_quiz_score',
-        String(Math.round((finalScore / maxScore) * 100)),
-      );
-    } catch {
-      setStorageError(true);
-    }
-    setFinished(true);
+    goTo(step + 1);
   }
 
   function handleRestart() {
-    setCurrentQ(0);
-    setSelected(null);
     setAnswers([]);
-    setFinished(false);
     setStorageError(false);
-  }
-
-  if (finished) {
-    return (
-      <section
-        className="quiz-panel quiz-result"
-        aria-labelledby="quiz-result-title"
-      >
-        <p className="eyebrow">Résultat du diagnostic</p>
-        <h2 id="quiz-result-title">
-          Niveau {result.level} · {result.title}
-        </h2>
-        <p className="quiz-result-number">
-          {ratio}
-          <span>%</span>
-        </p>
-        <p className="muted">Maturité observée sur ce quiz</p>
-        <progress value={score} max={maxScore} aria-label="Score de maturité" />
-        <div className="quiz-diagnostic">
-          <p>{result.diagnostic}</p>
-          <p>
-            <strong>{result.nextGoal}</strong>
-          </p>
-        </div>
-        <h3>Votre plan à 30 jours</h3>
-        <ol className="quiz-plan">
-          {result.plan.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-        <p className="quiz-recommendation">{result.recommendation}</p>
-        {storageError && (
-          <p role="status" className="storage-error">
-            Le résultat est disponible ici, mais le navigateur empêche son
-            enregistrement sur cet appareil.
-          </p>
-        )}
-        <div className="quiz-result-actions">
-          <a
-            className="btn-primary"
-            href={`${basePath}courses/ia-appliquee-metiers-tech`}
-          >
-            Explorer le parcours{' '}
-            <svg
-              className="inline-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              aria-hidden="true"
-            >
-              <path d="M6 18L18 6M6 6h12v12" />
-            </svg>
-          </a>
-          <button
-            className="btn-secondary"
-            type="button"
-            onClick={handleRestart}
-          >
-            Refaire le quiz
-          </button>
-        </div>
-      </section>
-    );
+    goTo(0);
   }
 
   return (
-    <form
-      className="quiz-panel"
-      onSubmit={(event) => {
-        event.preventDefault();
-        handleNext();
-      }}
-    >
-      <div className="quiz-meta">
-        <span className="mono" aria-live="polite">
-          Question {currentQ + 1} / {questions.length}
-        </span>
-        <span className="badge">{q.dimension}</span>
-      </div>
-      <progress
-        value={answers.length}
-        max={questions.length}
-        aria-label="Progression du quiz"
-      />
-      <fieldset key={currentQ}>
-        <legend>{q.question}</legend>
-        <div className="quiz-choices">
-          {q.choices.map((choice, index) => (
-            <label className="quiz-choice" key={choice.label}>
-              <input
-                type="radio"
-                name="answer"
-                value={index}
-                checked={selected === index}
-                onChange={() => setSelected(index)}
-              />
-              <span>{choice.label}</span>
-            </label>
-          ))}
+    <div className="placement">
+      <aside className="quiz-overview" aria-label="Progression du quiz">
+        {children}
+        <div className="quiz-heading">
+          <h1>Quiz de placement</h1>
+          <span>
+            {step} sur {questions.length}
+          </span>
+          <progress
+            value={step}
+            max={questions.length}
+            aria-label="Progression du quiz"
+          />
         </div>
-      </fieldset>
-      <div className="quiz-actions">
-        <button
-          className="btn-primary"
-          type="submit"
-          disabled={selected === null}
+        <ol className="quiz-steps" aria-label="Les étapes">
+          {questions.map(({ title }, index) => (
+            <li
+              key={title}
+              data-done={index < step || undefined}
+              aria-current={index === step ? 'step' : undefined}
+            >
+              <span aria-hidden="true">{index < step ? '✓' : index + 1}</span>
+              {title}
+            </li>
+          ))}
+        </ol>
+        {!finished && (
+          <p className="quiz-note">
+            À la fin, tu obtiens un plan sur 30 jours. Seuls ton niveau et ton
+            score sont enregistrés sur cet appareil.
+          </p>
+        )}
+      </aside>
+
+      {finished ? (
+        <section className="quiz-summary" aria-labelledby="quiz-result-title">
+          <div className="quiz-meta">
+            <span>Ton diagnostic</span>
+            <span>Score : {ratio} %</span>
+          </div>
+          <h2 id="quiz-result-title" tabIndex={-1} ref={heading}>
+            Niveau {level} · {result.title}
+          </h2>
+          <div className="quiz-diagnostic">
+            <p>{result.diagnostic}</p>
+            <p>
+              <strong>Ton objectif : </strong>
+              {result.goal}
+            </p>
+          </div>
+          <h3>Ton plan sur 30 jours</h3>
+          <ol className="quiz-plan">
+            {result.plan.map((task, index) => (
+              <li key={task}>
+                <strong>{periods[index]}</strong> {task}
+              </li>
+            ))}
+          </ol>
+          <p className="quiz-recommendation">{result.recommendation}</p>
+          {storageError && (
+            <p role="status" className="storage-error">
+              Tu peux lire ton résultat ici, mais ton navigateur empêche son
+              enregistrement sur cet appareil.
+            </p>
+          )}
+          <div className="quiz-controls">
+            <button type="button" onClick={handleRestart}>
+              Refaire le quiz
+            </button>
+            <a className="quiz-primary" href={lessonUrl(result.lesson)}>
+              Commencer la leçon <Arrow />
+            </a>
+          </div>
+        </section>
+      ) : (
+        <form
+          className="quiz-stage"
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleNext();
+          }}
         >
-          {currentQ < questions.length - 1 ? 'Continuer' : 'Voir mon niveau'}{' '}
-          <svg
-            className="inline-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            aria-hidden="true"
-          >
-            <path d="M4 12h16m-6-6 6 6-6 6" />
-          </svg>
-        </button>
-      </div>
-    </form>
+          <div className="quiz-meta">
+            <span>4 minutes · 5 niveaux</span>
+            <span aria-live="polite" aria-atomic="true">
+              Question {step + 1} / {questions.length}
+            </span>
+          </div>
+          <h2 ref={heading} tabIndex={-1}>
+            {current.title}
+          </h2>
+          <p>{current.situation}</p>
+          <fieldset key={step}>
+            <legend>{current.question}</legend>
+            {current.choices.map((choice, index) => (
+              <label className="quiz-option" key={choice}>
+                <input
+                  type="radio"
+                  name="answer"
+                  value={index}
+                  checked={answers[step] === index}
+                  onChange={() => {
+                    const next = [...answers];
+                    next[step] = index;
+                    setAnswers(next);
+                  }}
+                />
+                <span aria-hidden="true">{'ABCDE'[index]}</span>
+                {choice}
+              </label>
+            ))}
+          </fieldset>
+          <div className="quiz-controls">
+            {step > 0 && (
+              <button type="button" onClick={() => goTo(step - 1)}>
+                <Arrow back /> Précédent
+              </button>
+            )}
+            <button
+              className="quiz-primary"
+              type="submit"
+              disabled={answers[step] === undefined}
+            >
+              {step < questions.length - 1 ? 'Continuer' : 'Voir mon niveau'}{' '}
+              <Arrow />
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }
